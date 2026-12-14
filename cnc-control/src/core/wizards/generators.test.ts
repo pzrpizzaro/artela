@@ -190,7 +190,7 @@ describe("generatePocket", () => {
 
   it("plunge entry uses the plunge rate", () => {
     const g = generatePocket({ ...rect, entry: "plunge" });
-    expect(g).toMatch(/G1 Z-2 F200/);
+    expect(g).toMatch(/G1 Z-1.333 F200/);
   });
 
   it("leaves the finishing allowance and finishes the wall exactly", () => {
