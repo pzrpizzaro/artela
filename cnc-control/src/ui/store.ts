@@ -24,7 +24,7 @@ import { SimulatorTransport, WebSerialTransport, WebSocketTransport } from "../c
 import { interpret } from "../core/gcode";
 import type { HeightMap } from "../core/wizards";
 import { loadJSON, saveJSON, throttle } from "./util";
-import type { Lang } from "./i18n";
+import { translate, type Lang } from "./i18n";
 
 export type ScreenId = "run" | "mdi" | "jog" | "offsets" | "probe" | "wizards" | "macros" | "settings";
 export type Theme = "dark" | "light";
@@ -302,7 +302,7 @@ export const useStore = create<AppState>()((set, get) => {
       set({ connecting: true });
       try {
         const fw: FirmwareType = prefs.transport === "simulator" ? "grbl" : prefs.firmware;
-        const ctrl = createController(fw);
+        const ctrl = createController(fw, { pollIntervalMs: Math.max(50, prefs.pollMs) });
         const transport =
           prefs.transport === "serial"
             ? new WebSerialTransport({ baudRate: prefs.baud })
@@ -425,16 +425,15 @@ export const useStore = create<AppState>()((set, get) => {
     async act(fn, opts) {
       const c = get().controller;
       if (!c || !c.connected) {
-        if (!opts?.quiet) get().notify("warn", get().prefs.lang === "ro" ? "Nu există conexiune la mașină" : "Not connected to a machine");
+        if (!opts?.quiet) get().notify("warn", translate(get().prefs.lang, "msg.notConnected"));
         return false;
       }
       try {
         await fn(c);
         return true;
       } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        get().notify("error", msg);
-        get().addConsole("error", msg);
+        // The controller already logs protocol errors to the console.
+        get().notify("error", e instanceof Error ? e.message : String(e));
         return false;
       }
     },

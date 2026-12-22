@@ -76,6 +76,7 @@ export function throttle<T>(fn: (value: T) => void, ms: number): Throttled<T> {
   };
   const t = ((value: T) => {
     const now = Date.now();
+    if (now < last) last = 0; // clock moved backwards
     if (!timer && now - last >= ms) {
       last = now;
       fn(value);

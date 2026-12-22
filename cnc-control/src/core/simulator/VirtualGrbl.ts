@@ -172,7 +172,6 @@ export class VirtualGrbl {
   private tickTimer: ReturnType<typeof setInterval> | null = null;
   private bootTimer: ReturnType<typeof setTimeout> | null = null;
   private holdTimer: ReturnType<typeof setTimeout> | null = null;
-  private lastTick = 0;
   private wcoCounter = 0;
   private ovCounter = 1;
   private destroyed = false;
@@ -1259,7 +1258,6 @@ export class VirtualGrbl {
 
   private ensureTicking() {
     if (this.tickTimer || this.destroyed) return;
-    this.lastTick = Date.now();
     this.tickTimer = setInterval(() => this.tick(), this.opts.tickMs);
   }
 
@@ -1328,9 +1326,19 @@ export class VirtualGrbl {
           const s = Math.min(step, budget - moved);
           const l = dist(this.mpos, wp);
           const f = l > 0 ? s / l : 1;
+          const prev = copy(this.mpos);
           for (const a of AXES) this.mpos[a] += (wp[a] - this.mpos[a]) * Math.min(1, f);
           moved += s;
           if (this.probeTriggered(this.mpos) === b.probe.toward) {
+            // refine the switching point by bisection
+            let lo = prev;
+            let hi = copy(this.mpos);
+            for (let k = 0; k < 40; k++) {
+              const mid = { x: (lo.x + hi.x) / 2, y: (lo.y + hi.y) / 2, z: (lo.z + hi.z) / 2 };
+              if (this.probeTriggered(mid) === b.probe.toward) hi = mid;
+              else lo = mid;
+            }
+            this.mpos = hi;
             contact = true;
             break;
           }

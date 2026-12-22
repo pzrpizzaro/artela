@@ -68,7 +68,7 @@ export class ToolpathScene {
   private disposed = false;
   private lastView: ViewPreset = "iso";
 
-  constructor(private container: HTMLElement) {
+  constructor(container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.domElement.style.display = "block";
@@ -251,9 +251,12 @@ export class ToolpathScene {
   /* ------------------------------------------------------------------ */
 
   private viewBounds(): Bounds {
-    if (this.bounds) return this.bounds;
-    if (this.envelope) return this.envelope;
-    return { min: { x: 0, y: 0, z: -10 }, max: { x: 100, y: 100, z: 10 } };
+    const b = this.bounds ?? { min: { x: 0, y: 0, z: -5 }, max: { x: 100, y: 100, z: 5 } };
+    // always keep the work origin in view
+    return {
+      min: { x: Math.min(0, b.min.x), y: Math.min(0, b.min.y), z: Math.min(0, b.min.z) },
+      max: { x: Math.max(0, b.max.x), y: Math.max(0, b.max.y), z: Math.max(0, b.max.z) },
+    };
   }
 
   private buildPath(tp: Toolpath): void {
@@ -398,7 +401,9 @@ export class ToolpathScene {
 
   private rebuildGrid(): void {
     this.disposeGroup(this.gridGroup);
-    const ref = this.envelope ?? this.bounds;
+    // The floor grid covers the program (and the work origin); the machine
+    // envelope, when known, is drawn as a separate wireframe box.
+    const ref = this.bounds;
     let minX = 0;
     let minY = 0;
     let maxX = 100;
@@ -410,13 +415,12 @@ export class ToolpathScene {
       maxY = Math.max(0, ref.max.y);
     }
     const span = Math.max(maxX - minX, maxY - minY, 20);
-    const step = niceStep(span / 12);
-    const pad = this.envelope ? 0 : step;
-    const x0 = Math.floor((minX - pad) / step) * step;
-    const x1 = Math.ceil((maxX + pad) / step) * step;
-    const y0 = Math.floor((minY - pad) / step) * step;
-    const y1 = Math.ceil((maxY + pad) / step) * step;
-    const z = this.envelope ? Math.min(this.envelope.min.z, this.bounds?.min.z ?? 0) : Math.min(0, this.bounds?.min.z ?? 0);
+    const step = niceStep(span / 10);
+    const x0 = Math.floor((minX - step * 0.5) / step) * step;
+    const x1 = Math.ceil((maxX + step * 0.5) / step) * step;
+    const y0 = Math.floor((minY - step * 0.5) / step) * step;
+    const y1 = Math.ceil((maxY + step * 0.5) / step) * step;
+    const z = Math.min(0, this.bounds?.min.z ?? 0) - 0.01;
 
     const major: number[] = [];
     const minor: number[] = [];

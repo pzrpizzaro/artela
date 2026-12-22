@@ -39,14 +39,6 @@ async function moveRel(c: Controller, axes: Partial<Record<Axis, number>>, feed:
   await waitIdle(c);
 }
 
-/** Set the work coordinate of `axis` so that the contact point reads `valueAtContact`. */
-async function setAtContact(c: Controller, axis: Axis, contact: AxisPosition, valueAtContact: number): Promise<void> {
-  await waitIdle(c);
-  const now = c.state.mpos[axis] ?? 0;
-  const cpos = contact[axis] ?? 0;
-  await c.setWorkZero([axis], valueAtContact + (now - cpos));
-}
-
 export interface ZProbeParams {
   plate: number;
   feed: number;
@@ -80,10 +72,17 @@ export async function probeEdge(c: Controller, p: EdgeProbeParams): Promise<Axis
 
 async function probeEdgeInner(c: Controller, p: EdgeProbeParams): Promise<AxisPosition> {
   checkAbort();
-  const r = await c.probe({ axis: p.axis, direction: p.direction, maxDistance: p.distance, feed: p.feed, retract: p.retract });
+  // Tool centre at contact is (radius + plate) before the edge: the controller
+  // sets the work coordinate at contact to -direction * plateThickness.
+  const r = await c.probe({
+    axis: p.axis,
+    direction: p.direction,
+    maxDistance: p.distance,
+    feed: p.feed,
+    plateThickness: p.toolDiameter / 2 + p.plate,
+    retract: p.retract,
+  });
   if (!r.success) throw new Error(`Probe ${p.axis.toUpperCase()} failed: no contact`);
-  // Tool centre at contact is (radius + plate) before the edge.
-  await setAtContact(c, p.axis, r.position, -p.direction * (p.toolDiameter / 2 + p.plate));
   return r.position;
 }
 

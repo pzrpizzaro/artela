@@ -1,9 +1,8 @@
-import { Play, Terminal, Move, Ruler, Crosshair, Wand2, LayoutGrid, Settings } from "lucide-react";
-import type { ComponentType } from "react";
+import { Play, Terminal, Move, Ruler, Crosshair, Wand2, LayoutGrid, Settings, type LucideIcon } from "lucide-react";
 import { useStore, type ScreenId } from "../store";
 import { useT, type MsgKey } from "../i18n";
 
-export const SCREENS: Array<{ id: ScreenId; key: MsgKey; icon: ComponentType<{ size?: number }>; hotkey: string }> = [
+export const SCREENS: Array<{ id: ScreenId; key: MsgKey; icon: LucideIcon; hotkey: string }> = [
   { id: "run", key: "nav.run", icon: Play, hotkey: "F1" },
   { id: "mdi", key: "nav.mdi", icon: Terminal, hotkey: "F2" },
   { id: "jog", key: "nav.jog", icon: Move, hotkey: "F3" },

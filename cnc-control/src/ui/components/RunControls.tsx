@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Droplet, Droplets, Pause, Play, RotateCcw, RotateCw, Square, SkipBack, StepForward, ShieldCheck, Power, Wind, Undo2 } from "lucide-react";
 import { isJobActive, useStore } from "../store";
 import { useT } from "../i18n";
@@ -282,6 +282,16 @@ export function JobProgressBar() {
   const t = useT();
   const p = useStore((s) => s.progress);
   const program = useStore((s) => s.program);
+  // Tick once a second while running so elapsed / ETA stay live between events.
+  const [, setTick] = useState(0);
+  const seenAt = useRef({ p, at: Date.now() });
+  if (seenAt.current.p !== p) seenAt.current = { p, at: Date.now() };
+  useEffect(() => {
+    if (p.state !== "running") return;
+    const id = setInterval(() => setTick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [p.state]);
+  const elapsedMs = p.state === "running" ? p.elapsedMs + (Date.now() - seenAt.current.at) : p.elapsedMs;
   const total = p.totalLines || program?.lines.length || 0;
   const done = p.state === "completed" ? total : Math.max(0, p.linesAcked);
   const pct = total ? Math.min(100, (done / total) * 100) : 0;
@@ -323,7 +333,7 @@ export function JobProgressBar() {
         </div>
         <div>
           <span className="lbl">{t("job.elapsed")}</span>
-          <span className="val">{fmtDuration(p.elapsedMs / 1000)}</span>
+          <span className="val">{fmtDuration(elapsedMs / 1000)}</span>
         </div>
         <div>
           <span className="lbl">{t("job.remaining")}</span>

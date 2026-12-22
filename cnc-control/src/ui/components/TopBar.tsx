@@ -1,4 +1,5 @@
 import { Globe, Keyboard, Languages, Loader2, Moon, Plug, PlugZap, Cpu, Sun, Unplug, Usb, Gamepad2 } from "lucide-react";
+import type { ReactNode } from "react";
 import type { MachineStatus, TransportKind } from "../../core/types";
 import { FIRMWARES } from "../../core/controllers";
 import { isWebSerialSupported } from "../../core/transports";
@@ -60,7 +61,7 @@ export function ConnectionPanel() {
   const locked = connected || connecting;
   const sim = prefs.transport === "simulator";
 
-  const transports: Array<{ id: TransportKind; label: string; icon: JSX.Element; disabled?: boolean }> = [
+  const transports: Array<{ id: TransportKind; label: string; icon: ReactNode; disabled?: boolean }> = [
     { id: "serial", label: t("conn.serial"), icon: <Usb size={14} />, disabled: !serialOk },
     { id: "websocket", label: t("conn.network"), icon: <Globe size={14} /> },
     { id: "simulator", label: t("conn.simulator"), icon: <Cpu size={14} /> },

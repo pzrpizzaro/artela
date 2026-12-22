@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef } from "react";
+import { memo, useCallback, useEffect, useRef, type ReactNode } from "react";
 import { VirtualList, type VirtualListHandle } from "./VirtualList";
 import { useT } from "../i18n";
 
@@ -22,7 +22,7 @@ const TOKEN_RE = /(\([^)]*\)|;.*$)|([GgMm]\d+(?:\.\d+)?)|([XYZABCxyzabc]-?[\d.]+
 
 /** Light-weight syntax highlighting of one G-code line. */
 export function highlightLine(text: string) {
-  const out: Array<string | JSX.Element> = [];
+  const out: ReactNode[] = [];
   let last = 0;
   let m: RegExpExecArray | null;
   let k = 0;

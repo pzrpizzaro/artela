@@ -19,12 +19,12 @@ function buildAxes(dir: JogDir, dist: number): Partial<Record<Axis, number>> {
 let continuousActive = false;
 
 /** Jog one increment (step mode) or start continuous motion (step = 0). */
-export function jogPress(dir: JogDir): void {
+export function jogPress(dir: JogDir, opts: { multiplier?: number } = {}): void {
   const s = useStore.getState();
   if (!canManual(s)) return;
   const { jogStep, jogFeed } = s.prefs;
   const continuous = jogStep <= 0;
-  const dist = continuous ? CONTINUOUS_DISTANCE : jogStep;
+  const dist = continuous ? CONTINUOUS_DISTANCE : jogStep * (opts.multiplier ?? 1);
   if (continuous) {
     if (continuousActive) return;
     continuousActive = true;

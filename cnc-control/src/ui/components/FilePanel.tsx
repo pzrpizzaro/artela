@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
+import { OPEN_FILE_EVENT } from "../hooks";
 import { FileUp, FolderOpen, Loader2, X, ChevronDown, AlertTriangle, Download } from "lucide-react";
 import { useStore } from "../store";
 import { useT } from "../i18n";
-import { downloadText, fmtDuration, fmtLen, G_FILE_EXTENSIONS } from "../util";
+import { downloadText, fmtDuration, fmtLen } from "../util";
 
 export const SAMPLES = [
   { file: "axion-logo.nc", title: "Axion logo (engraving, arcs)" },
@@ -29,7 +30,6 @@ export async function loadSample(file: string): Promise<void> {
 
 export function FileBar() {
   const t = useT();
-  const input = useRef<HTMLInputElement>(null);
   const program = useStore((s) => s.program);
   const loading = useStore((s) => s.programLoading);
   const clear = useStore((s) => s.clearProgram);
@@ -38,20 +38,7 @@ export function FileBar() {
 
   return (
     <div className="filebar">
-      <input
-        ref={input}
-        type="file"
-        hidden
-        accept={G_FILE_EXTENSIONS.join(",")}
-        data-testid="file-input"
-        aria-label={t("file.open")}
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          if (f) void loadFile(f);
-          e.target.value = "";
-        }}
-      />
-      <button className="btn primary" disabled={busy} onClick={() => input.current?.click()} aria-label={t("file.open")}>
+      <button className="btn primary" disabled={busy} onClick={() => window.dispatchEvent(new Event(OPEN_FILE_EVENT))} aria-label={t("file.open")}>
         <FolderOpen size={16} />
         {t("file.open")}
       </button>
@@ -117,6 +104,11 @@ export function FileBar() {
   );
 }
 
+function range(r: { min: number; max: number }, unit: string): string {
+  if (!isFinite(r.min) || !isFinite(r.max)) return "—";
+  return r.min === r.max ? `${Math.round(r.min)} ${unit}` : `${Math.round(r.min)}–${Math.round(r.max)} ${unit}`;
+}
+
 export function FileStats() {
   const t = useT();
   const program = useStore((s) => s.program);
@@ -168,11 +160,11 @@ export function FileStats() {
         <dd>{fmtLen(stats.rapidDistance, units, 0)} {u}</dd>
         <dt>{t("stats.feedRange")}</dt>
         <dd>
-          {Math.round(stats.feedRange.min)}–{Math.round(stats.feedRange.max)} mm/min
+          {range(stats.feedRange, "mm/min")}
         </dd>
         <dt>{t("stats.spindleRange")}</dt>
         <dd>
-          {Math.round(stats.spindleRange.min)}–{Math.round(stats.spindleRange.max)} rpm
+          {range(stats.spindleRange, "rpm")}
         </dd>
       </dl>
       {stats.warnings.length > 0 && (
