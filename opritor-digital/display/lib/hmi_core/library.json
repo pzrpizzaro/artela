@@ -1,0 +1,8 @@
+{
+  "name": "hmi_core",
+  "version": "1.0.0",
+  "description": "Opritor Digital HMI core: RS485 framing, protocol client, link state machine, view-model, cut-list logic, project storage. Pure C++17 (no Arduino, no LVGL), unit-tested natively in display/test_native.",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": [{ "name": "ArduinoJson" }]
+}

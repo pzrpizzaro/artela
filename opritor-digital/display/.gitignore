@@ -1,0 +1,3 @@
+.pio/
+sim/build/
+test_native/build/

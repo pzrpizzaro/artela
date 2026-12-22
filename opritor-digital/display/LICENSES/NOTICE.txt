@@ -1,0 +1,22 @@
+Opritor Digital - afisaj HMI: componente de la terti incluse in acest director
+==========================================================================
+
+lib/lvgl/                LVGL 9.5.0 (https://lvgl.io) - licenta MIT, vezi lib/lvgl/LICENCE.txt.
+                         Copiat din pachetul Waveshare ESP32-S3-Touch-LCD-4.3; fara demos/,
+                         examples/ si fonturile CJK.
+lib/ESP32_Display_Panel/ ESP32_Display_Panel 1.0.0, (c) Espressif Systems - Apache-2.0
+                         (lib/ESP32_Display_Panel/license.txt). Fara test_apps/, docs/, suport
+                         MicroPython. Configuratia placii: include/esp_panel_board_supported_conf.h.
+lib/ESP32_IO_Expander/   ESP32_IO_Expander 1.0.1, (c) Espressif Systems - Apache-2.0.
+lib/esp-lib-utils/       esp-lib-utils 0.1.2, (c) Espressif Systems - Apache-2.0.
+lib/ArduinoJson/         ArduinoJson 7.4.2, (c) Benoit Blanchon - MIT (antetul fisierului).
+src/lvgl_port.cpp        Adaptat dupa esp_lv_adapter_arduino.cpp din exemplul Waveshare
+                         „10_lvgl_v9_demo” - Apache-2.0, (c) Espressif Systems. Modificat
+                         (mod DIRECT, tick din millis(), task unic).
+lib/ui/src/fonts/        Generate cu lv_font_conv 1.5.3 din:
+                           * Montserrat SemiBold/Bold (Julieta Ulanovsky et al.) - SIL Open Font
+                             License 1.1, vezi LICENSES/Montserrat-OFL.txt;
+                           * Font Awesome 5 Free (simbolurile LVGL) - SIL OFL 1.1 / CC BY 4.0.
+test_native/doctest.h    doctest (Viktor Kirilov) - MIT.
+
+Textul licentei Apache-2.0: LICENSES/Apache-2.0.txt.

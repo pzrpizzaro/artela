@@ -1,0 +1,8 @@
+{
+  "name": "ArduinoJson",
+  "version": "7.4.2",
+  "description": "ArduinoJson 7.4.2 single header (MIT, https://arduinojson.org), vendored so the build needs no registry. Same file as firmware/test_native/vendor/ArduinoJson.h.",
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": "*"
+}

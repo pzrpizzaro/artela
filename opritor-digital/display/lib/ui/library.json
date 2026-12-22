@@ -1,0 +1,8 @@
+{
+  "name": "ui",
+  "version": "1.0.0",
+  "description": "Opritor Digital HMI - LVGL 9 UI (800x480, RO/EN). Builds on the ESP32-S3 and natively on Linux (display/sim) for screenshots.",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": [{ "name": "hmi_core" }, { "name": "lvgl" }]
+}

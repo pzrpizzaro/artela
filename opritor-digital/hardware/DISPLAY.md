@@ -14,7 +14,7 @@ Schema: [`schema.pdf`](schema.pdf) foaia 2, bloc 6b. Cablare: [`CABLARE.md`](CAB
 |---|---|---|
 | Rol | **mișcare + siguranță**: STEP/DIR, TMC2209, HOME, limită, E-STOP, CONFIRM, encoder, Wi-Fi/aplicație telefon | **doar interfață**: ecran 800×480 tactil, liste de debitare, proiecte, butoane mari |
 | De ce | are toți pinii necesari, E-STOP hardware | ecranul RGB ocupă aproape toți GPIO-urile ESP32-S3 (0,1,2,3,5,7,10,14,17,18,21,38–42,45–48) — **nu rămân pini pentru STEP/DIR** |
-| Comunicație | UART2 → SP3485 (U13) → J13 | RS485 de pe placă (SP3485, direcție automată) pe GPIO15 (TXD) / GPIO16 (RXD) |
+| Comunicație | UART2 → SP3485 (U13) → J13 | RS485 de pe placă (SP3485, direcție automată) pe GPIO16 (TXD) / GPIO15 (RXD) — conform schemei Waveshare și exemplului `02_RS485_Test`; touch GT911 folosește și GPIO4 (INT) |
 | Alimentare | sursa 24 V | **5 V din J13** (controlerul) |
 
 Display-ul **nu are nicio funcție de siguranță**: E-STOP-ul acționează hardware pe controler, iar mișcarea cere CONFIRM fizic de pe pupitru.
@@ -38,7 +38,7 @@ Dacă display-ul se blochează sau cablul se rupe, controlerul oprește orice jo
 
 - **115200 baud, 8N1, half-duplex**, mesaje **JSON pe linii** (terminate cu `\n`) — **același protocol ca prin WebSocket** (`PROTOCOL.md`).
 - Controler: `uart_set_mode(UART_NUM_2, UART_MODE_RS485_HALF_DUPLEX)`, TX = GPIO39, RX = GPIO40, RTS = GPIO13 (DE/RE̅ ai U13; R60 ține linia în recepție la boot).
-- Display: UART1 pe GPIO15/16; transceiverul de pe placă își comută singur direcția.
+- Display: UART1: TX = GPIO16, RX = GPIO15 (dacă „Linii primite” rămâne 0 în Setări, inversați `-DHMI_RS485_RX/TX` în `display/platformio.ini`); transceiverul de pe placă își comută singur direcția.
 - **Arbitraj (evitarea coliziunilor)**: controlerul este **master**. Trimite `status` la 10 Hz și răspunsurile. Display-ul transmite
   **doar în fereastra de 50 ms de după o linie `status` primită** (o singură linie pe fereastră); controlerul nu trimite nimic în acea fereastră
   în afara răspunsului la comanda primită. Liniile au maxim 512 octeți (≈ 45 ms la 115200).
