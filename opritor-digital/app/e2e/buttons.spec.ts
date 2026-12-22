@@ -49,6 +49,30 @@ async function audit(page: Page, screen: string): Promise<Problem[]> {
       }
       if (r.left < -0.5 || r.right > vw + 0.5) out.push({ screen: screenName, kind: 'off-screen', el: name(el), detail: `${Math.round(r.left)}..${Math.round(r.right)} / ${vw}` });
     }
+    // text (titluri, paragrafe) care nu e în buton nu are voie să fie acoperit de un buton
+    const texts = Array.from(document.querySelectorAll<HTMLElement>('p, b, h1, h2, h3, h4, label, .small')).filter((t) => {
+      if (t.closest(sel)) return false;
+      const r = t.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && (t.textContent || '').trim().length > 0;
+    });
+    for (const t of texts) {
+      // zona reală a literelor (rândurile de text), nu cutia elementului
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      const lines = Array.from(range.getClientRects()).filter((q) => q.width > 0 && q.height > 0);
+      for (const b of all) {
+        if (b.contains(t) || t.contains(b)) continue;
+        const rb = b.getBoundingClientRect();
+        const hit = lines.find((rt) => Math.min(rt.right, rb.right) - Math.max(rt.left, rb.left) > 2 && Math.min(rt.bottom, rb.bottom) - Math.max(rt.top, rb.top) > 2);
+        const rt = hit;
+        const w = rt ? Math.min(rt.right, rb.right) - Math.max(rt.left, rb.left) : 0;
+        const h = rt ? Math.min(rt.bottom, rb.bottom) - Math.max(rt.top, rb.top) : 0;
+        if (hit) {
+          out.push({ screen: screenName, kind: 'covers-text', el: name(b), detail: `over text "${(t.textContent || '').trim().slice(0, 30)}" (${Math.round(w)}×${Math.round(h)})` });
+          break;
+        }
+      }
+    }
     for (let i = 0; i < all.length; i++) {
       for (let j = i + 1; j < all.length; j++) {
         const a = all[i];
@@ -112,6 +136,12 @@ for (const vp of VIEWPORTS) {
       await page.goto('/?demo#/manual');
       await expect(page.getByTestId('manual-pos')).toBeVisible();
       await check('manual');
+      // starea „Apăsați CONFIRM” pe ecranul Manual (mutare spre o cotă favorită)
+      await page.locator('.fav-btn').nth(1).click();
+      await expect(page.locator('.confirm-box')).toBeVisible();
+      await check('manual-confirm');
+      await page.locator('.confirm-box .btn').last().click();
+      await expect(page.locator('.confirm-box')).toHaveCount(0, { timeout: 5000 });
       await page.getByRole('button', { name: L('Editează', 'Edit'), exact: true }).click();
       await check('manual-edit-favourites');
 

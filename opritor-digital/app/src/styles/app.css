@@ -1269,6 +1269,11 @@ input[type='range'] {
   top: 10px;
   right: 10px;
 }
+/* loc rezervat pentru butonul de meniu, ca să nu acopere data sau titlul */
+.project-link .pc-top,
+.project-link h3 {
+  padding-right: 52px;
+}
 
 /* ---------- tabs ---------- */
 .tabs {
@@ -1789,6 +1794,20 @@ input[type='range'] {
 .confirm-box {
   background: var(--warn-soft);
   border: 1px solid var(--warn);
+  flex-wrap: wrap;
+}
+/* textul ocupă rândul cât are loc; butoanele trec pe rândul următor, pe toată lățimea,
+   când nu încap lângă text (telefon) — nu se mai suprapun niciodată peste text */
+.confirm-box > div:not(.col) {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.confirm-box > .col {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.confirm-box > .col > .btn {
+  width: 100%;
 }
 .confirm-box > svg {
   color: var(--warn);
