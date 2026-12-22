@@ -28,7 +28,6 @@ const char* Protocol::defaultMessage(ErrorCode e) {
     case ErrorCode::OUT_OF_RANGE: return "pozitie in afara limitelor";
     case ErrorCode::ESTOP: return "E-STOP activ";
     case ErrorCode::BUSY: return "ocupat: miscare in curs";
-    case ErrorCode::INTERLOCK: return "panza este pornita";
     case ErrorCode::BAD_REQUEST: return "cerere invalida";
     case ErrorCode::FAULT: return "defect: resetati (estopReset) si refaceti referentierea";
     case ErrorCode::NOT_PRO: return "functie disponibila doar in versiunea Pro";
@@ -80,7 +79,6 @@ std::string Protocol::buildStatus() const {
     d["encPos"] = r3(ctl_.encoderPosMm());
     d["err"] = r3(ctl_.followingErrorMm());
   }
-  d["interlock"] = ctl_.interlockActive();
   d["confirmRequired"] = ctl_.confirmRequired();
   {
     const float v = svc_.vinVolts();
@@ -153,21 +151,28 @@ void Protocol::onLog(LogLevel lvl, const char* msg) {
 
 void Protocol::onStateChanged(State, State) { statusDirty_ = true; }
 
-void Protocol::handle(const char* data, size_t len, const SendFn& reply, Session* session) {
+bool Protocol::handle(const char* data, size_t len, const SendFn& reply, Session* session) {
   JsonDocument doc;
   DeserializationError de = deserializeJson(doc, data, len);
   if (de || !doc.is<JsonObject>()) {
     send(reply, buildAck(0, false, ErrorCode::BAD_REQUEST, "JSON invalid"));
-    return;
+    return false;
   }
   JsonObjectConst o = doc.as<JsonObjectConst>();
   const bool hasId = o["id"].is<long>();
   const long id = hasId ? o["id"].as<long>() : 0;
   const char* t = o["t"].is<const char*>() ? o["t"].as<const char*>() : nullptr;
-  auto ack = [&](ErrorCode e, const std::string& msg = "") { send(reply, buildAck(id, hasId, e, msg)); };
+  auto ack = [&](ErrorCode e, const std::string& msg = "") {
+    send(reply, buildAck(id, hasId, e, msg));
+    return true;  // mesaj JSON valid
+  };
+  auto own = [&](ErrorCode e) {
+    if (e == ErrorCode::OK) motionOwner_ = session ? session->id : 0;
+    return e;
+  };
   if (!t) {
     ack(ErrorCode::BAD_REQUEST, "lipseste campul t");
-    return;
+    return true;
   }
 
   ErrorCode e = ErrorCode::OK;
@@ -187,12 +192,12 @@ void Protocol::handle(const char* data, size_t len, const SendFn& reply, Session
     }
     ack(ErrorCode::OK);
     send(reply, buildInfo());
-    return;
+    return true;
   }
   if (!std::strcmp(t, "ping")) {
     ctl_.ping();
     if (hasId) ack(ErrorCode::OK);
-    return;
+    return true;
   }
   if (authRequired() && !(session && session->authed)) return ack(ErrorCode::AUTH);
   if (!std::strcmp(t, "getLog")) {
@@ -204,32 +209,32 @@ void Protocol::handle(const char* data, size_t len, const SendFn& reply, Session
     std::string out;
     serializeJson(d, out);
     send(reply, out);
-    return;
+    return true;
   }
   if (!std::strcmp(t, "home")) {
-    ack(ctl_.home());
-    return;
+    ack(own(ctl_.home()));
+    return true;
   }
   if (!std::strcmp(t, "move")) {
     if (!isNum(o["pos"])) return ack(ErrorCode::BAD_REQUEST, "pos lipsa");
-    e = ctl_.moveTo(o["pos"].as<float>(), optSpeed(o));
+    e = own(ctl_.moveTo(o["pos"].as<float>(), optSpeed(o)));
     if (e == ErrorCode::OK && ctl_.confirmRequired()) return ack(e, "asteapta confirmare");
     return ack(e);
   }
   if (!std::strcmp(t, "jog")) {
     if (!isNum(o["dist"])) return ack(ErrorCode::BAD_REQUEST, "dist lipsa");
-    return ack(ctl_.jog(o["dist"].as<float>(), optSpeed(o)));
+    return ack(own(ctl_.jog(o["dist"].as<float>(), optSpeed(o))));
   }
   if (!std::strcmp(t, "jogStart")) {
     if (!isNum(o["dir"])) return ack(ErrorCode::BAD_REQUEST, "dir lipsa");
     const float d = o["dir"].as<float>();
-    return ack(ctl_.jogStart(d > 0 ? 1 : (d < 0 ? -1 : 0), optSpeed(o)));
+    return ack(own(ctl_.jogStart(d > 0 ? 1 : (d < 0 ? -1 : 0), optSpeed(o))));
   }
   if (!std::strcmp(t, "jogStop")) return ack(ctl_.jogStop());
   if (!std::strcmp(t, "stop")) return ack(ctl_.stop());
   if (!std::strcmp(t, "estop")) return ack(ctl_.softEStop());
   if (!std::strcmp(t, "estopReset")) return ack(ctl_.estopReset());
-  if (!std::strcmp(t, "confirm")) return ack(ctl_.confirm());
+  if (!std::strcmp(t, "confirm")) return ack(own(ctl_.confirm()));
   if (!std::strcmp(t, "setZero")) {
     if (!isNum(o["pos"])) return ack(ErrorCode::BAD_REQUEST, "pos lipsa");
     e = ctl_.setZero(o["pos"].as<float>());
@@ -238,7 +243,7 @@ void Protocol::handle(const char* data, size_t len, const SendFn& reply, Session
       svc_.saveConfig(cfg_);
       send(reply, buildInfo());
     }
-    return;
+    return true;
   }
   if (!std::strcmp(t, "getConfig")) {
     JsonDocument d;
@@ -253,7 +258,7 @@ void Protocol::handle(const char* data, size_t len, const SendFn& reply, Session
     serializeJson(d, out);
     send(reply, out);
     send(reply, buildInfo());
-    return;
+    return true;
   }
   if (!std::strcmp(t, "setConfig")) {
     JsonObjectConst c = o["cfg"];
@@ -270,7 +275,7 @@ void Protocol::handle(const char* data, size_t len, const SendFn& reply, Session
     svc_.saveConfig(cfg_);
     ack(ErrorCode::OK);
     send(reply, buildInfo());
-    return;
+    return true;
   }
   if (!std::strcmp(t, "calibrate")) {
     if (!isNum(o["commanded"]) || !isNum(o["measured"]))
@@ -281,7 +286,7 @@ void Protocol::handle(const char* data, size_t len, const SendFn& reply, Session
     svc_.saveConfig(cfg_);
     ack(ErrorCode::OK, "stepsPerMm=" + std::to_string(spm));
     send(reply, buildInfo());
-    return;
+    return true;
   }
   if (!std::strcmp(t, "license")) {
     if (!o["key"].is<const char*>()) return ack(ErrorCode::BAD_REQUEST, "key lipsa");
@@ -289,9 +294,10 @@ void Protocol::handle(const char* data, size_t len, const SendFn& reply, Session
       return ack(ErrorCode::BAD_REQUEST, "cheie de licenta invalida pentru acest dispozitiv");
     ack(ErrorCode::OK, "Pro activat");
     send(reply, buildInfo());
-    return;
+    return true;
   }
   ack(ErrorCode::BAD_REQUEST, std::string("tip necunoscut: ") + t);
+  return true;
 }
 
 }  // namespace opritor

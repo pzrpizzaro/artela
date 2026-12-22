@@ -203,16 +203,27 @@ function ExecRun({ projectId }: { projectId: string }) {
             )}
           </div>
           <div className="exec-secondary">
-            <Btn icon="back" size="lg" onClick={() => ex.setIndex(ex.index - 1)} disabled={ex.index === 0} label={t('exec.prev')} />
             <div className="counter" role="group" aria-label={t('exec.counter')}>
               <Btn icon="minus" size="lg" onClick={() => ex.markDone(-1)} disabled={step.done === 0} label={t('exec.minus')} />
-              <span className="tnum">{step.done}</span>
+              <span className="counter-val tnum">
+                <b>{step.done}</b>
+                <small>
+                  / {step.quantity} {t('exec.pcs')}
+                </small>
+              </span>
               <Btn icon="plus" size="lg" onClick={() => ex.markDone(1)} disabled={step.done >= step.quantity} label={t('exec.plus')} />
             </div>
-            <Btn icon="skip" size="lg" onClick={() => ex.skip()} label={t('exec.skip')}>
-              {t('exec.skip')}
-            </Btn>
-            <Btn icon="next" size="lg" onClick={() => ex.setIndex(ex.index + 1)} disabled={ex.index >= steps.length - 1} label={t('exec.next')} />
+            <div className="exec-nav">
+              <Btn icon="back" size="lg" className="btn-stack" onClick={() => ex.setIndex(ex.index - 1)} disabled={ex.index === 0}>
+                {t('exec.prev')}
+              </Btn>
+              <Btn icon="skip" size="lg" className="btn-stack" onClick={() => ex.skip()}>
+                {t('exec.skip')}
+              </Btn>
+              <Btn icon="next" size="lg" className="btn-stack" onClick={() => ex.setIndex(ex.index + 1)} disabled={ex.index >= steps.length - 1}>
+                {t('exec.next')}
+              </Btn>
+            </div>
           </div>
         </section>
 

@@ -17,6 +17,7 @@ import { ConfigScreen } from './screens/Config';
 import { LicenseScreen } from './screens/License';
 import { SettingsScreen } from './screens/Settings';
 import { BladesScreen } from './screens/Blades';
+import { SawsScreen } from './screens/Saws';
 import { StatsScreen } from './screens/Stats';
 import { PrintScreen } from './screens/Print';
 import { LabelsScreen } from './screens/Labels';
@@ -55,7 +56,7 @@ export function App() {
   useEffect(() => {
     if (!lastError) return;
     const code = lastError.err ?? 'FAULT';
-    const known = ['NOT_HOMED', 'OUT_OF_RANGE', 'ESTOP', 'BUSY', 'INTERLOCK', 'BAD_REQUEST', 'FAULT', 'NOT_PRO', 'AUTH'];
+    const known = ['NOT_HOMED', 'OUT_OF_RANGE', 'ESTOP', 'BUSY', 'BAD_REQUEST', 'FAULT', 'NOT_PRO', 'AUTH'];
     toast(known.includes(code) ? `${t(`err.${code}` as Key)}${lastError.msg && lastError.msg !== code ? ` (${lastError.msg})` : ''}` : String(lastError.msg), 'error');
     useDevice.getState().clearError();
   }, [lastError, t]);
@@ -80,7 +81,7 @@ export function App() {
       screen = p1 === 'calibrate' ? <CalibrateScreen /> : p1 === 'config' ? <ConfigScreen /> : p1 === 'license' ? <LicenseScreen /> : <DeviceScreen />;
       break;
     case 'settings':
-      screen = p1 === 'blades' ? <BladesScreen /> : <SettingsScreen />;
+      screen = p1 === 'blades' ? <BladesScreen /> : p1 === 'saws' ? <SawsScreen /> : <SettingsScreen />;
       break;
     case 'stats':
       screen = <StatsScreen />;

@@ -2,7 +2,7 @@
 //
 // Ruleaza nucleul real al firmware-ului (PositionController + Protocol + Config +
 // License) peste simulatorul fizic din teste (SimMachine: motor + curea, senzor home
-// la capatul dinspre panza, limita la capatul opus, E-STOP, CONFIRM, interlock, DIAG)
+// la capatul dinspre panza, limita la capatul opus, E-STOP, CONFIRM, DIAG)
 // cu ceas virtual de 1 ms. Citeste de pe stdin cate o linie JSON si scrie pe stdout
 // fiecare mesaj trimis de placa (o linie JSON per mesaj), exact ca pe WebSocket.
 //
@@ -11,7 +11,7 @@
 //   {"_boot":{"token":"..","pro":false,"cfg":{..},"startReal":220}}  (optional, prima linie)
 //   {"_advance":500}                     avanseaza timpul cu 500 ms
 //   {"_wait":{"state":"idle","timeout":60000}}   avanseaza pana la starea data, in repaus
-//   {"_input":{"estop":true,"confirm":false,"interlock":false,"driverFault":false}}
+//   {"_input":{"estop":true,"confirm":false,"driverFault":false}}
 //   {"_disconnect":true}                 clientul se deconecteaza si se reconecteaza (sesiune noua)
 //   {"_trace":true}                      porneste urmarirea pozitiei min/max (raportata in _snapshot)
 //   {"_snapshot":true}                   stare interna -> {"t":"_snapshot",...}
@@ -172,7 +172,6 @@ class Host {
       JsonObjectConst in = o["_input"];
       if (in["estop"].is<bool>()) m.estopBtn = in["estop"];
       if (in["confirm"].is<bool>()) m.confirmBtn = in["confirm"];
-      if (in["interlock"].is<bool>()) m.sawOn = in["interlock"];
       if (in["driverFault"].is<bool>()) m.diag = in["driverFault"];
       return;
     }

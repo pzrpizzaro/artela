@@ -126,7 +126,7 @@ describe('Device & settings screens', () => {
 });
 
 describe('device diagnostics UI (PROTOCOL v1)', () => {
-  const status = (p: Partial<StatusMsg>): StatusMsg => ({ t: 'status', state: 'idle', pos: 500, target: null, homed: true, interlock: false, confirmRequired: false, ...p });
+  const status = (p: Partial<StatusMsg>): StatusMsg => ({ t: 'status', state: 'idle', pos: 500, target: null, homed: true, confirmRequired: false, ...p });
   beforeEach(() => {
     useDevice.setState({ conn: 'connected', mode: 'device', status: status({}), info: null, cfg: DEFAULT_CONFIG, safetyLog: null, lastEstopSrc: null, authError: false });
   });

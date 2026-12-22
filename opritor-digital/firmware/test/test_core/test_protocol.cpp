@@ -111,7 +111,7 @@ TEST_CASE("protocol: status contine toate campurile") {
   CHECK((s["pos"].is<double>()));
   CHECK((s["target"].isNull()));
   CHECK((s["homed"] == false));
-  CHECK((s["interlock"] == false));
+  CHECK(s["interlock"].isNull());  // eliminat in v1.1
   CHECK((s["confirmRequired"] == false));
   CHECK_FALSE((s["encPos"].is<double>()));  // doar cu encoder
   CHECK_FALSE(s["vin"].is<double>());
@@ -257,17 +257,19 @@ TEST_CASE("protocol: confirmare (requireConfirm) + event confirmPressed") {
   CHECK((f.ack()["err"] == "BAD_REQUEST"));
 }
 
-TEST_CASE("protocol: interlock => INTERLOCK, camp status") {
+TEST_CASE("protocol: fara interlock (v1.1) - cheia veche e ignorata, status fara camp") {
+  // Opritorul nu citeste si nu comanda fierastraul: panza se porneste manual.
   Fixture f;
   f.okHomed();
   f.send(R"({"t":"setConfig","id":50,"cfg":{"interlockEnabled":true}})");
-  f.m.sawOn = true;
-  f.m.tick(1);
+  CHECK((f.ack()["ok"] == true));  // cheie necunoscuta => ignorata
+  f.send(R"({"t":"getConfig","id":52})");
+  CHECK(f.ack()["cfg"]["interlockEnabled"].isNull());
   f.send(R"({"t":"move","id":51,"pos":300})");
-  CHECK((f.ack()["err"] == "INTERLOCK"));
+  CHECK((f.ack()["ok"] == true));
   JsonDocument s;
   deserializeJson(s, f.proto.buildStatus());
-  CHECK((s["interlock"] == true));
+  CHECK(s["interlock"].isNull());
 }
 
 TEST_CASE("protocol: getConfig / setConfig (clamp, persistare, NOT_PRO)") {
@@ -364,10 +366,10 @@ TEST_CASE("protocol: serializare evenimente (toate tipurile) si log") {
 
 TEST_CASE("protocol: ack - format pentru toate codurile de eroare") {
   const ErrorCode codes[] = {ErrorCode::NOT_HOMED, ErrorCode::OUT_OF_RANGE, ErrorCode::ESTOP,
-                             ErrorCode::BUSY,      ErrorCode::INTERLOCK,    ErrorCode::BAD_REQUEST,
-                             ErrorCode::FAULT,     ErrorCode::NOT_PRO};
-  const char* names[] = {"NOT_HOMED", "OUT_OF_RANGE", "ESTOP", "BUSY", "INTERLOCK", "BAD_REQUEST", "FAULT", "NOT_PRO"};
-  for (int i = 0; i < 8; ++i) {
+                             ErrorCode::BUSY,      ErrorCode::BAD_REQUEST,  ErrorCode::FAULT,
+                             ErrorCode::NOT_PRO};
+  const char* names[] = {"NOT_HOMED", "OUT_OF_RANGE", "ESTOP", "BUSY", "BAD_REQUEST", "FAULT", "NOT_PRO"};
+  for (int i = 0; i < 7; ++i) {
     JsonDocument d;
     REQUIRE(!deserializeJson(d, Protocol::buildAck(99, true, codes[i])));
     CHECK((d["t"] == "ack"));

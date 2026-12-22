@@ -120,8 +120,6 @@ export function DeviceScreen() {
             )}
             <dt>{t('device.homed')}</dt>
             <dd>{st ? (st.homed ? t('common.yes') : t('common.no')) : '—'}</dd>
-            <dt>{t('device.interlock')}</dt>
-            <dd>{st ? (st.interlock ? t('device.bladeOn') : t('device.bladeOff')) : '—'}</dd>
             <dt>{t('device.confirmReq')}</dt>
             <dd>{st ? (st.confirmRequired ? t('common.yes') : t('common.no')) : '—'}</dd>
             <dt>{t('device.encoder')}</dt>
@@ -158,6 +156,14 @@ export function DeviceScreen() {
               <div>
                 <b>{t('cal.title')}</b>
                 <small>{t('cal.short')}</small>
+              </div>
+              <Icon name="next" />
+            </button>
+            <button className="tool-item" onClick={() => navigate('/settings/saws')}>
+              <Icon name="saw" size={26} />
+              <div>
+                <b>{t('saws.title')}</b>
+                <small>{t('saws.short')}</small>
               </div>
               <Icon name="next" />
             </button>
@@ -263,9 +269,6 @@ function DemoPanel() {
         </button>
       </div>
       <div className="row gap wrap">
-        <Btn size="sm" icon="blade" kind={sim.interlockInput ? 'warn' : 'default'} onClick={() => sim.setInterlock(!sim.interlockInput)}>
-          {sim.interlockInput ? t('demo.bladeStop') : t('demo.bladeStart')}
-        </Btn>
         <Btn size="sm" icon="alert" onClick={() => sim.injectFault('stall')}>
           {t('demo.fault')}
         </Btn>

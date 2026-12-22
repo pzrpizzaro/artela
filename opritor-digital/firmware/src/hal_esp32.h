@@ -37,7 +37,7 @@ class Esp32Hal : public IHal {
   };
   bool sample(Deb& d);
 
-  Deb estop_{}, home_{}, limit_{}, confirm_{}, interlock_{}, diag_{};
+  Deb estop_{}, home_{}, limit_{}, confirm_{}, diag_{};
   Inputs state_{};
   pcnt_unit_handle_t pcnt_ = nullptr;
   int32_t encOffset_ = 0;

@@ -430,40 +430,6 @@ TEST_CASE("confirmare: stop anuleaza; confirm fara miscare in asteptare") {
   CHECK(m.rec.last(EventType::ConfirmPressed)->flag == false);
 }
 
-TEST_CASE("interlock: panza pornita blocheaza miscarea; oprire daca porneste in miscare") {
-  SimMachine m;
-  m.cfg.interlockEnabled = true;
-  m.boot();
-  REQUIRE(m.homeAndWait());
-  m.sawOn = true;
-  m.tick(1);
-  CHECK(m.ctl.interlockActive());
-  CHECK(m.ctl.moveTo(500) == ErrorCode::INTERLOCK);
-  CHECK(m.ctl.jog(5) == ErrorCode::INTERLOCK);
-  CHECK(m.ctl.jogStart(1) == ErrorCode::INTERLOCK);
-  CHECK(m.ctl.home() == ErrorCode::INTERLOCK);
-  m.sawOn = false;
-  m.tick(1);
-  REQUIRE(m.ctl.moveTo(1500) == ErrorCode::OK);
-  m.tick(500);
-  m.sawOn = true;
-  REQUIRE(m.settle());
-  CHECK(m.ctl.state() == State::Idle);
-  CHECK(m.ctl.positionMm() < 1500);
-  CHECK(m.rec.count(EventType::Arrived) == 0);
-}
-
-TEST_CASE("interlock dezactivat: intrarea e raportata dar ignorata") {
-  SimMachine m;
-  m.cfg.interlockEnabled = false;
-  m.boot();
-  REQUIRE(m.homeAndWait());
-  m.sawOn = true;
-  m.tick(1);
-  CHECK(m.ctl.interlockActive());
-  CHECK(m.ctl.moveTo(500) == ErrorCode::OK);
-}
-
 TEST_CASE("encoder: abatere de urmarire => stop + fault + eveniment") {
   SimMachine m;
   m.cfg.useEncoder = true;

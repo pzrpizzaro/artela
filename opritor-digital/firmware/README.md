@@ -1,16 +1,17 @@
 # Opritor Digital — firmware ESP32-S3
 
 Firmware pentru opritorul motorizat (cursă 2000 mm, curea GT2 10 mm cu inserție de oțel, fulie 20T,
-NEMA 17 + TMC2209, ESP32-S3-DevKitC-1-N8R8, 24 V). Contractul cu aplicația este `../PROTOCOL.md`;
+NEMA 17 + TMC2209, ESP32-S3-DevKitC-1-N8R8, 24 V) — pentru orice fierăstrău circular staționar de banc: opritorul
+doar poziționează fața de sprijin; pânza se pornește manual, firmware-ul nu o comandă și nu o monitorizează. Contractul cu aplicația este `../PROTOCOL.md`;
 pinii sunt cei din `../hardware/pinout.json` / `PINOUT.md` (copiați în `include/pins.h`).
 
 ## Structură
 
 | Cale | Conținut |
 |---|---|
-| `lib/core/` | logica portabilă C++17 (fără Arduino), testată pe PC: `MotionPlanner` (profil trapezoidal în pași), `PositionController` (automat de stare, homing, anti-backlash, limite, E-STOP, confirmare, interlock, encoder, calibrare, compensare termică), `Protocol` (JSON WebSocket), `Config`, `License` + `Sha256` (HMAC-SHA256) |
+| `lib/core/` | logica portabilă C++17 (fără Arduino), testată pe PC: `MotionPlanner` (profil trapezoidal în pași), `PositionController` (automat de stare, homing, anti-backlash, limite, E-STOP, confirmare, encoder, calibrare, compensare termică), `Protocol` (mesaje JSON, independent de transport), `ClientHub` (clienți multipli: sesiuni, status per canal, deconectare/timeout), `LineFramer` (JSON pe linii pentru RS485), `Config`, `License` + `Sha256` (HMAC-SHA256) |
 | `src/hal_esp32.*` | FastAccelStepper (MCPWM/PCNT hardware), TMC2209 pe UART, encoder pe PCNT, intrări cu debounce, WS2812, buzzer |
-| `src/main.cpp` | task de mișcare 1 kHz, Wi-Fi AP+STA, mDNS `opritor.local`, server HTTP + WebSocket `/ws`, OTA `/update`, NVS, jurnal de siguranță, watchdog |
+| `src/main.cpp` | task de mișcare 1 kHz, Wi-Fi AP+STA, mDNS `opritor.local`, server HTTP + WebSocket `/ws`, RS485 (UART2) către afișajul local, OTA `/update`, NVS, jurnal de siguranță, watchdog |
 | `include/pins.h` | alocarea pinilor și polaritățile (rev. hardware A) |
 | `test/` | teste unitare doctest (`test_core/`) + simulator fizic (`support/SimMachine.h`) |
 | `test_native/` | `Makefile` care compilează și rulează testele cu g++, fără PlatformIO |
@@ -117,8 +118,8 @@ Funcții blocate fără Pro în firmware: `useEncoder` (bucla închisă cu encod
   referința**, chiar și în repaus (inclusiv apăsat peste un E-STOP software). E-STOP software (`estop`, OTA):
   referința se pierde doar dacă era ceva în mișcare. La revenire registrele TMC2209 se rescriu.
 - Limita de capăt (`LIMIT_FAR`, NC, fail-safe) → `fault`; limitele software `minPos..maxPos`.
-- Watchdog jog 500 ms (keep-alive `ping`/`jogStart`), oprire la deconectarea clientului.
-- Interlock „pânză pornită” (`interlockEnabled`): refuz `INTERLOCK`, oprire cu decelerare dacă pornește.
+- Watchdog jog 500 ms (keep-alive `ping`/`jogStart`), oprire la deconectarea clientului care a pornit jog-ul.
+- Fără interlock de pânză (eliminat în v1.1): fierăstrăul e manual; GPIO 13 (fosta intrare) este acum DE/RE RS485.
 - `requireConfirm`: mișcarea pornește doar la butonul CONFIRM (LED-ul clipește) sau `{"t":"confirm"}`.
 - Encoder (Pro): abatere > `maxFollowingError` → `fault`; la sosire max. 2 corecții în buclă închisă.
 - Subtensiune 24 V: sub 20 V avertisment, sub 18 V `fault`.
@@ -136,16 +137,36 @@ Până la un `hello` cu token corect, orice altă comandă în afară de `hello`
 `{"t":"ack","ok":false,"err":"AUTH"}`, iar clientul nu primește `status`/`event`/`log`.
 Același token autorizează OTA (`/update?token=` sau antet `X-OTA-Token`).
 
-## Protocol (v1) și conformitate cu aplicația
+## Transporturi: WebSocket + RS485 (afișaj local)
+
+Nucleul (`Protocol` + `ClientHub`) nu știe de transport: fiecare client are un id. `main.cpp` leagă:
+
+- **WebSocket** `/ws`: id-urile AsyncWebSocket; `status` 10 Hz; deconectare la închiderea socket-ului.
+- **RS485** către afișajul tactil Waveshare ESP32-S3-Touch-LCD-4.3 (placă separată, firmware LVGL propriu):
+  UART2 115200 8N1, **TX GPIO 39, RX GPIO 40, DE/RE GPIO 13 ca RTS** —
+  `Serial2.setPins(RX, TX, -1, DE)` + `Serial2.setMode(UART_MODE_RS485_HALF_DUPLEX)` (= `uart_set_mode(UART_NUM_2,
+  UART_MODE_RS485_HALF_DUPLEX)`): hardware-ul UART comandă direcția, fără comutare manuală. Transceiver 3,3 V
+  (MAX3485/SP3485), terminație 120 Ω la ambele capete, A/B torsadat + GND comun. Un obiect JSON pe linie (`\n`);
+  linie > **512 octeți** sau binară => `ack BAD_REQUEST`. Clientul RS485 (id fix `0x80000001`) se autentifică cu
+  `hello` + token ca orice client. Placa e **master**: `status` la **10 Hz** (+ la fiecare schimbare); afișajul
+  răspunde cu cel mult o linie în fereastra de 50 ms de după fiecare `status` (firmware-ul tolerează și altfel).
+  **Legătură pierdută** = nicio linie validă > **1 s** => sesiune închisă, jog-ul afișajului oprit, mutarea lui în
+  așteptare anulată. Afișajul nu are rol de siguranță (CONFIRM rămâne conform `cfg`).
+- Deconectarea unui client oprește jog-ul continuu / anulează mișcarea în așteptare doar dacă el a comandat-o.
+- Teste native: `test/test_core/test_transport.cpp` (linii parțiale, CRLF, linie > 512 octeți, zgomot binar, doi clienți,
+  timeout RS485, jog oprit de deconectarea propriului client).
+
+## Protocol (v1.1) și conformitate cu aplicația
 
 Toate extensiile firmware-ului (`confirm`, `estop`, `getLog`/`safetyLog`, `AUTH`, `status.msg`, `info.proto`,
 cheile `staSsid`/`staPass`/`apPass`/`tempComp`/`tempCal`/`stallGuard`/`stallThreshold`, formula de calibrare cu
-`homeOffset`, payload-urile evenimentelor, regulile `setConfig`) fac acum parte din `../PROTOCOL.md` (v1).
+`homeOffset`, payload-urile evenimentelor, regulile `setConfig`) fac acum parte din `../PROTOCOL.md` (v1.1; `info.proto` = 1). v1.1 a eliminat interlock-ul pânzei și a adăugat
+`cfg.installSide` (stânga/dreapta pânzei, șir opac doar pentru afișare; mișcarea nu se schimbă — singura variantă fizică e motorul la capătul opus => `invertDir = true`) și transportul RS485.
 
 Conformitatea cu simulatorul aplicației este verificată automat: `make -C test_native protocol_host` construiește
 `test_native/build/protocol_host`, o „placă virtuală” care rulează `PositionController` + `Protocol` + `Config` +
 `License` peste simulatorul fizic din teste (ceas virtual 1 ms), citește comenzi JSON pe stdin (plus directive
-`_advance`, `_wait`, `_input`, `_disconnect`, `_trace`, `_snapshot`, `_boot`) și scrie fiecare mesaj trimis pe stdout.
+`_advance`, `_wait`, `_input` (`estop`, `confirm`, `driverFault`), `_disconnect`, `_trace`, `_snapshot`, `_boot`) și scrie fiecare mesaj trimis pe stdout.
 `app/src/device/conformance.test.ts` (rulat de `npx vitest run` în `app/`) trece aceleași scenarii prin acest binar
 și prin simulatorul TypeScript și compară rezultatele.
 

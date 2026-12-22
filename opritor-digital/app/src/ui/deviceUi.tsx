@@ -210,12 +210,5 @@ export function DeviceBanner() {
         )}
       </div>
     );
-  if (st.interlock)
-    return (
-      <div className="banner info">
-        <Icon name="blade" />
-        <span>{t('banner.interlock')}</span>
-      </div>
-    );
   return null;
 }

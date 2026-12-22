@@ -30,9 +30,11 @@ class IDeviceServices {
   virtual float vinVolts() const { return NAN; }
 };
 
-// Starea unei conexiuni (un client WebSocket).
+// Starea unei conexiuni (un client: WebSocket, RS485, ...). `id` = id-ul clientului
+// in ClientHub (0 = necunoscut / client unic).
 struct Session {
   bool authed = false;
+  uint32_t id = 0;
 };
 
 class Protocol : public IControllerListener {
@@ -52,10 +54,16 @@ class Protocol : public IControllerListener {
   bool authRequired() const { return !token_.empty(); }
 
   // Proceseaza un mesaj primit; raspunsurile directe (ack, info) merg pe `reply`.
-  void handle(const char* data, size_t len, const SendFn& reply, Session* session = nullptr);
-  void handle(const std::string& s, const SendFn& reply, Session* session = nullptr) {
-    handle(s.data(), s.size(), reply, session);
+  // Intoarce true daca mesajul era un obiect JSON valid (orice `t`).
+  bool handle(const char* data, size_t len, const SendFn& reply, Session* session = nullptr);
+  bool handle(const std::string& s, const SendFn& reply, Session* session = nullptr) {
+    return handle(s.data(), s.size(), reply, session);
   }
+
+  // Clientul (Session::id) care a pornit ultima miscare acceptata (move, jog, jogStart,
+  // home, confirm). Deconectarea lui opreste jog-ul / anuleaza miscarea in asteptare.
+  uint32_t motionOwner() const { return motionOwner_; }
+  void clearMotionOwner() { motionOwner_ = 0; }
 
   std::string buildStatus() const;
   std::string buildInfo() const;
@@ -89,6 +97,7 @@ class Protocol : public IControllerListener {
   SendFn broadcast_;
   bool statusDirty_ = true;
   std::string token_;
+  uint32_t motionOwner_ = 0;
 };
 
 }  // namespace opritor

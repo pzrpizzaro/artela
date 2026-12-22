@@ -211,22 +211,13 @@ void PositionController::update() {
     }
   }
 
-  // 6. interlock (panza pornita) in timpul miscarii => oprire cu decelerare
-  if (cfg_.interlockEnabled && inputs_.interlock && !stopping_ &&
-      (state_ == State::Moving || state_ == State::Jogging || state_ == State::Homing)) {
-    stepper_.stop();
-    stopping_ = true;
-    continuousJog_ = false;
-    log(LogLevel::Warn, "panza pornita (interlock): miscare oprita");
-  }
-
-  // 7. butonul fizic CONFIRM (front crescator)
+  // 6. butonul fizic CONFIRM (front crescator)
   if (inputs_.confirm && !prevInputs_.confirm) {
     emit(EventType::ConfirmPressed, 0, nullptr, pending_);
     if (pending_ && state_ == State::Idle) startPending();
   }
 
-  // 8. watchdog jog continuu
+  // 7. watchdog jog continuu
   if (continuousJog_ && state_ == State::Jogging && !stopping_ &&
       static_cast<uint32_t>(now - lastFeedMs_) > kJogWatchdogMs) {
     stepper_.stop();
@@ -235,7 +226,7 @@ void PositionController::update() {
     log(LogLevel::Warn, "jog oprit: lipsa keep-alive (watchdog 500 ms)");
   }
 
-  // 9. automat de stare
+  // 8. automat de stare
   switch (state_) {
     case State::Homing:
       if (stopping_) {
@@ -279,7 +270,6 @@ ErrorCode PositionController::checkCanMove(bool needHomed) const {
   if (state_ == State::Boot) return ErrorCode::BUSY;
   if (needHomed && !homed_) return ErrorCode::NOT_HOMED;
   if (state_ == State::Homing) return ErrorCode::BUSY;
-  if (cfg_.interlockEnabled && inputs_.interlock) return ErrorCode::INTERLOCK;
   return ErrorCode::OK;
 }
 
@@ -514,7 +504,6 @@ ErrorCode PositionController::home() {
   if (state_ == State::Moving || state_ == State::Jogging || state_ == State::Homing ||
       state_ == State::Boot)
     return ErrorCode::BUSY;
-  if (cfg_.interlockEnabled && inputs_.interlock) return ErrorCode::INTERLOCK;
   pending_ = false;
   continuousJog_ = false;
   hasTarget_ = false;

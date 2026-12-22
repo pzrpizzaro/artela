@@ -36,8 +36,24 @@ TEST_CASE("config: valorile implicite din PROTOCOL.md") {
   CHECK(c.encoderMmPerCount == doctest::Approx(0.001953125));
   CHECK(c.maxFollowingError == doctest::Approx(0.3));
   CHECK(c.requireConfirm == true);
-  CHECK(c.interlockEnabled == false);
   CHECK(c.units == "mm");
+  CHECK(c.installSide == "left");
+}
+
+TEST_CASE("config: installSide (geometrie montaj) - doar left/right, persistat") {
+  Config c;
+  REQUIRE(applyJson(c, R"({"installSide":"right"})") == ErrorCode::OK);
+  CHECK(c.installSide == "right");
+  CHECK(applyJson(c, R"({"installSide":"middle"})") == ErrorCode::BAD_REQUEST);
+  CHECK(applyJson(c, R"({"installSide":1})") == ErrorCode::BAD_REQUEST);
+  CHECK(c.installSide == "right");
+  Config d;
+  REQUIRE(d.fromJsonString(c.toJsonString(true)));
+  CHECK(d.installSide == "right");
+  // cheia veche interlockEnabled (v1.0) din NVS e ignorata
+  Config e;
+  CHECK(e.fromJsonString(R"({"interlockEnabled":true,"maxSpeed":100})"));
+  CHECK(e.maxSpeed == 100);
 }
 
 TEST_CASE("config: limitare (clamp) a valorilor in afara domeniului") {

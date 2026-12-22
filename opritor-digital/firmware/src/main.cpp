@@ -1,10 +1,11 @@
 // Opritor Digital - firmware ESP32-S3 (Arduino / PlatformIO)
 //
 // Arhitectura:
-//  * motionTask (core 1, 1 kHz): esantionare intrari, comenzi WebSocket (coada),
-//    PositionController::update(), status 10 Hz. Singurul task care atinge controlerul.
-//  * loop() (core 1, prioritate mica): trimitere mesaje WebSocket, NVS, Wi-Fi, LED,
-//    buzzer, OTA, watchdog.
+//  * motionTask (core 1, 1 kHz): esantionare intrari, comenzi WebSocket (coada) si RS485
+//    (citire UART2 + incadrare pe linii), PositionController::update(), ClientHub (sesiuni,
+//    status 10 Hz pe WebSocket si RS485). Singurul task care atinge controlerul.
+//  * loop() (core 1, prioritate mica): trimitere mesaje WebSocket si RS485, NVS, Wi-Fi,
+//    LED, buzzer, OTA, watchdog.
 //  * AsyncTCP (core 0): server HTTP/WebSocket; doar pune mesajele in coada.
 #include <Arduino.h>
 #include <AsyncTCP.h>
@@ -25,6 +26,7 @@
 #include <string>
 #include <vector>
 
+#include "ClientHub.h"
 #include "Config.h"
 #include "License.h"
 #include "PositionController.h"
@@ -33,7 +35,7 @@
 #include "pins.h"
 
 #ifndef FW_VERSION
-#define FW_VERSION "1.0.0"
+#define FW_VERSION "1.1.0"
 #endif
 #ifndef HW_VERSION
 #define HW_VERSION "A"
@@ -43,7 +45,14 @@ using namespace opritor;
 
 namespace {
 
-constexpr uint32_t kStatusPeriodMs = 100;  // 10 Hz
+// Transporturi (PROTOCOL.md, „Transporturi”): fiecare client are un id in ClientHub.
+// WebSocket: id-urile AsyncWebSocket (1, 2, ...). RS485 (afisaj local): un singur client fix.
+// Pe RS485 placa este MASTER: trimite status la 10 Hz, iar afisajul transmite cel mult o linie
+// in fereastra de 50 ms de dupa fiecare linie status primita (firmware-ul tolereaza si altfel).
+constexpr uint32_t kRs485Client = 0x80000001u;
+const ChannelOptions kWsChannel{100, 0};       // status 10 Hz, deconectare explicita
+const ChannelOptions kRs485Channel{100, 1000};  // status 10 Hz, nicio linie valida > 1 s = legatura pierduta
+constexpr uint32_t kRs485Baud = 115200;
 constexpr size_t kMaxWsFrame = 2048;
 constexpr uint32_t kWdtTimeoutMs = 3000;
 constexpr uint32_t kHoldReduceAfterMs = 5UL * 60UL * 1000UL;  // IHOLD redus dupa 5 min inactivitate
@@ -93,8 +102,6 @@ bool gCfgSaveReq = false;
 float gPosToSave = NAN;
 bool gNetReconfigReq = false;
 
-// sesiuni WebSocket (accesate DOAR din motionTask)
-std::map<uint32_t, Session> gSessions;
 
 // temperatura DS18B20 (scrisa de loop, citita de motionTask)
 std::atomic<float> gTempC{NAN};
@@ -171,16 +178,6 @@ void queueOut(uint32_t client, const std::string& s) {
   if (xQueueSend(gOutQ, &m, 0) != pdTRUE) delete m;  // coada plina: mesaj pierdut (status-ul se reface)
 }
 
-// Trimite tuturor clientilor AUTENTIFICATI (apelat doar din motionTask)
-void broadcastAuthed(const std::string& s) {
-  for (auto& kv : gSessions)
-    if (kv.second.authed) queueOut(kv.first, s);
-}
-bool anyAuthed() {
-  for (auto& kv : gSessions)
-    if (kv.second.authed) return true;
-  return false;
-}
 
 // ---------------------------------------------------------------- servicii dispozitiv
 class DeviceServices;
@@ -220,8 +217,7 @@ class DeviceServices : public IDeviceServices {
     }
     xSemaphoreGive(gNvsMutex);
     proto().setAuthToken(cfg.apPass.empty() ? gLicense.apPassword(gChipId) : cfg.apPass);
-    gSafety.add(std::string("config salvata (requireConfirm=") + (cfg.requireConfirm ? "1" : "0") +
-                ", interlock=" + (cfg.interlockEnabled ? "1" : "0") + ")");
+    gSafety.add(std::string("config salvata (requireConfirm=") + (cfg.requireConfirm ? "1" : "0") + ")");
   }
   std::vector<std::string> safetyLog() const override { return gSafety.entries(); }
   float vinVolts() const override { return gHal.vinVolts(); }
@@ -247,6 +243,8 @@ class DeviceServices : public IDeviceServices {
 DeviceServices gSvc;
 Protocol gProto(gCtl, gCfg, gSvc);
 Protocol& proto() { return gProto; }
+// sesiunile tuturor clientilor: WebSocket + RS485 (accesat DOAR din motionTask)
+ClientHub gHub(gProto, gCtl);
 
 // Asculta controlerul: protocol (WebSocket) + jurnal serial + buzzer
 class DeviceListener : public IControllerListener {
@@ -293,7 +291,6 @@ DeviceListener gListener;
 void motionTask(void*) {
   esp_task_wdt_add(nullptr);
   TickType_t last = xTaskGetTickCount();
-  uint32_t lastStatus = 0;
   uint32_t lastVinWarn = 0;
   uint32_t lastActivity = millis();
   uint32_t lastTemp = 0;
@@ -307,28 +304,38 @@ void motionTask(void*) {
     InMsg* m = nullptr;
     for (int i = 0; i < 8 && xQueueReceive(gInQ, &m, 0) == pdTRUE; ++i) {
       const uint32_t cid = m->client;
-      auto reply = [cid](const std::string& s) { queueOut(cid, s); };
       switch (m->kind) {
-        case InMsg::Data: {
+        case InMsg::Data:
           // curent de mentinere complet inainte de orice comanda
           if (holdReduced) {
             gStepper.setHoldReduced(false);
             holdReduced = false;
           }
           lastActivity = millis();
-          Session& sess = gSessions[cid];
-          gProto.handle(m->text, reply, &sess);
+          gHub.receive(cid, m->text, millis());
           break;
-        }
         case InMsg::Connect:
-          gSessions[cid] = Session{};  // clientul trebuie sa trimita hello + token
+          gHub.connect(cid, kWsChannel, millis());  // clientul trebuie sa trimita hello + token
           break;
         case InMsg::Disconnect:
-          gSessions.erase(cid);
-          gCtl.clientDisconnected();
+          gHub.disconnect(cid);
           break;
       }
       delete m;
+    }
+
+    // RS485 (afisaj local): octeti -> linii JSON; max. 256 octeti pe ciclu de 1 ms
+    {
+      uint8_t buf[256];
+      size_t n = 0;
+      while (n < sizeof(buf) && Serial2.available() > 0) buf[n++] = static_cast<uint8_t>(Serial2.read());
+      if (n) {
+        if (holdReduced) {
+          gStepper.setHoldReduced(false);
+          holdReduced = false;
+        }
+        gHub.receiveBytes(kRs485Client, buf, n, kRs485Channel, millis());
+      }
     }
 
     if (gOtaRequestEstop.exchange(false)) gCtl.softEStop();
@@ -362,10 +369,8 @@ void motionTask(void*) {
       holdReduced = true;
     }
 
-    if (gProto.takeStatusDirty() || now - lastStatus >= kStatusPeriodMs) {
-      lastStatus = now;
-      if (anyAuthed()) broadcastAuthed(gProto.buildStatus());
-    }
+    // status (imediat la schimbare, altfel cu perioada canalului) + termene RS485
+    gHub.tick(now);
   }
 }
 
@@ -622,6 +627,13 @@ void setupWatchdog() {
   esp_task_wdt_add(nullptr);  // loop task
 }
 
+// RS485: o linie JSON + '\n'. Directia (DE/RE pe RTS) o comanda UART-ul in modul
+// RS485 half-duplex; scrierea nu blocheaza (buffer TX). Apelat doar din loop().
+void rs485Send(const std::string& line) {
+  Serial2.write(reinterpret_cast<const uint8_t*>(line.data()), line.size());
+  Serial2.write('\n');
+}
+
 }  // namespace
 
 // ====================================================================== setup / loop
@@ -668,7 +680,8 @@ void setup() {
   if (!gHal.encoderOk()) Serial.println("PCNT encoder indisponibil");
 
   gCtl.setListener(&gListener);
-  gProto.setBroadcast([](const std::string& s) { broadcastAuthed(s); });
+  gHub.setSender([](uint32_t client, const std::string& s) { queueOut(client, s); });
+  gProto.setBroadcast([](const std::string& s) { gHub.broadcast(s); });
   // autentificare: token = parola dispozitivului (eticheta; implicit derivata din chipId)
   gProto.setAuthToken(apPassword());
   Serial.printf("Parola dispozitiv (Wi-Fi AP, imperechere aplicatie, OTA): %s\n", apPassword().c_str());
@@ -676,6 +689,14 @@ void setup() {
   gCtl.begin(lastPos);  // pozitie NETRUSTATA: needsHoming
   gStateSnap = static_cast<uint8_t>(gCtl.state());
   if (gHal.vinVolts() < 5.0f) Serial.println("ATENTIE: 24 V absent (alimentare doar USB?)");
+
+  // RS485 half-duplex (UART2): DE/RE pe pinul RTS (GPIO13), comandat de hardware-ul UART
+  // (UART_MODE_RS485_HALF_DUPLEX): RTS activ doar cat se transmite, fara comutare manuala.
+  Serial2.setRxBufferSize(2048);
+  Serial2.setTxBufferSize(4096);  // status 10 Hz + info: scriere fara blocare
+  Serial2.begin(kRs485Baud, SERIAL_8N1, pins::RS485_RX, pins::RS485_TX);
+  Serial2.setPins(pins::RS485_RX, pins::RS485_TX, -1, pins::RS485_DE);
+  if (!Serial2.setMode(UART_MODE_RS485_HALF_DUPLEX)) Serial.println("RS485: mod half-duplex indisponibil");
 
   startWifi();
   setupWeb();
@@ -690,9 +711,9 @@ void loop() {
 
   OutMsg* m = nullptr;
   for (int i = 0; i < 16 && xQueueReceive(gOutQ, &m, 0) == pdTRUE; ++i) {
-    if (m->client == 0)
-      gWs.textAll(m->text.c_str(), m->text.size());
-    else
+    if (m->client == kRs485Client)
+      rs485Send(m->text);
+    else if (m->client != 0)
       gWs.text(m->client, m->text.c_str(), m->text.size());
     delete m;
   }

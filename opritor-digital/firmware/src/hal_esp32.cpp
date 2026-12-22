@@ -20,7 +20,6 @@ void Esp32Hal::begin() {
   home_ = mk(pins::HOME, pins::HOME_ACTIVE_HIGH, 1);  // latenta minima la homing
   limit_ = mk(pins::LIMIT_FAR, pins::LIMIT_ACTIVE_HIGH, 5);
   confirm_ = mk(pins::CONFIRM_BTN, pins::CONFIRM_ACTIVE_HIGH, 25);
-  interlock_ = mk(pins::SAW_INTERLOCK, pins::INTERLOCK_ACTIVE_HIGH, 20);
   diag_ = mk(pins::DIAG, pins::DIAG_ACTIVE_HIGH, 3);
   pinMode(pins::ENC_Z, INPUT);
   poll();
@@ -73,7 +72,6 @@ void Esp32Hal::poll() {
   state_.home = sample(home_);
   state_.limit = sample(limit_);
   state_.confirm = sample(confirm_);
-  state_.interlock = sample(interlock_);
   state_.driverFault = sample(diag_);
 
   const uint32_t now = ::millis();

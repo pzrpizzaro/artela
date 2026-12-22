@@ -1,5 +1,5 @@
 // Simulator fizic pentru testele native: motor + curea cu joc mecanic, senzor
-// home, limita capat, E-STOP, CONFIRM, interlock, DIAG si encoder liniar.
+// home, limita capat, E-STOP, CONFIRM, DIAG si encoder liniar.
 #pragma once
 #include <cmath>
 #include <functional>
@@ -49,7 +49,7 @@ class SimMachine : public IHal {
   bool homeSensorPresent = true;
 
   // intrari
-  bool estopBtn = false, confirmBtn = false, sawOn = false, diag = false;
+  bool estopBtn = false, confirmBtn = false, diag = false;
 
   uint32_t ms = 0;
   Config cfg;
@@ -89,7 +89,6 @@ class SimMachine : public IHal {
     in.home = homeSensorPresent && faceMm <= homeAtMm;
     in.limit = faceMm >= limitAtMm;
     in.confirm = confirmBtn;
-    in.interlock = sawOn;
     in.driverFault = diag;
     return in;
   }

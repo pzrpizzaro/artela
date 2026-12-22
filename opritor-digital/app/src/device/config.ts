@@ -55,6 +55,7 @@ export function clampAll(c: DeviceConfig): DeviceConfig {
   n.maxFollowingError = f32(clampf(n.maxFollowingError, 0.01, 50));
   n.tempCal = f32(clampf(n.tempCal ?? 20, -20, 60));
   if (n.units !== 'mm' && n.units !== 'in') n.units = 'mm';
+  if (n.installSide !== 'left' && n.installSide !== 'right') n.installSide = 'left';
   if ((n.staSsid ?? '').length > 32) n.staSsid = n.staSsid!.slice(0, 32);
   if ((n.staPass ?? '').length > 63) n.staPass = n.staPass!.slice(0, 63);
   if (n.apPass && n.apPass.length < 8) n.apPass = '';
@@ -118,7 +119,6 @@ export function applyConfig(cur: DeviceConfig, input: unknown): ApplyResult {
       case 'invertDir':
       case 'useEncoder':
       case 'requireConfirm':
-      case 'interlockEnabled':
       case 'tempComp':
       case 'stallGuard':
         ok = bool();
@@ -137,6 +137,9 @@ export function applyConfig(cur: DeviceConfig, input: unknown): ApplyResult {
         break;
       case 'units':
         ok = (v === 'mm' || v === 'in') && str(false);
+        break;
+      case 'installSide':
+        ok = (v === 'left' || v === 'right') && str(false);
         break;
       case 'staSsid':
         ok = str(false);

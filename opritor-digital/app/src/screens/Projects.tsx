@@ -64,6 +64,12 @@ export function ProjectsScreen() {
           options={(['active', 'done', 'archived', 'all'] as Filter[]).map((v) => ({ value: v, label: t(`projects.f.${v}` as Key) }))}
         />
       </div>
+      {projects.length === 0 && (
+        <div className="banner info saw-note" role="note" data-testid="saw-note">
+          <Icon name="saw" />
+          <span>{t('projects.sawNote')}</span>
+        </div>
+      )}
       {list.length === 0 ? (
         <Empty
           icon="folder"

@@ -219,14 +219,14 @@ describe('simulator state machine', () => {
     send({ t: 'estopReset' });
     expect(sim.state).toBe('needsHoming');
   });
-  it('interlock refuses motion when enabled and blade running', () => {
+  it('has no saw interlock (v1.1): no status field, legacy key ignored, installSide stored', () => {
     home();
-    send({ t: 'setConfig', cfg: { interlockEnabled: true } });
-    sim.setInterlock(true);
-    expect(lastStatus().interlock).toBe(true);
-    expect(send({ t: 'move', pos: 100 })).toMatchObject({ ok: false, err: 'INTERLOCK' });
-    sim.setInterlock(false);
-    expect(send({ t: 'move', pos: 100 }).ok).toBe(true);
+    expect('interlock' in lastStatus()).toBe(false);
+    expect(send({ t: 'setConfig', cfg: { interlockEnabled: true, installSide: 'right' } }).ok).toBe(true);
+    expect(sim.cfg.installSide).toBe('right');
+    expect('interlockEnabled' in sim.cfg).toBe(false);
+    expect(send({ t: 'setConfig', cfg: { installSide: 'up' } })).toMatchObject({ ok: false, err: 'BAD_REQUEST' });
+    expect(send({ t: 'move', pos: 300 }).ok).toBe(true);
   });
   it('setZero re-references and persists into homeOffset', () => {
     home();

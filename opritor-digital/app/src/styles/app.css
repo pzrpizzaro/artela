@@ -2803,9 +2803,11 @@ input[type='range'] {
 }
 
 /* ---------- refinements ---------- */
+/* `clip` (not `hidden`): hidden on both html and body turns <body> into its own scroll
+   container, which breaks window.scrollTo() (screens opened scrolled half-way down). */
 html,
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 .mini-pos {
   white-space: nowrap;
@@ -2996,33 +2998,48 @@ body {
 .estop-soft-btn {
   position: relative;
   overflow: hidden;
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   align-items: center;
-  gap: 8px;
-  height: 38px;
-  padding: 0 12px;
+  justify-content: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 16px 8px 26px;
   border: 2px solid var(--bad);
-  border-radius: 10px;
-  background: repeating-linear-gradient(-45deg, rgba(255, 196, 0, 0.18) 0 8px, transparent 8px 16px), var(--surface, #1b1f24);
-  color: var(--bad);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bad) 14%, var(--surface, #1b1f24));
+  color: var(--ink, #fff);
   font: inherit;
   font-weight: 800;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   cursor: pointer;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+}
+/* dungi de avertizare doar pe marginea din stânga, ca textul să rămână lizibil */
+.estop-soft-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 12px;
+  background: repeating-linear-gradient(-45deg, #f5b800 0 6px, #111 6px 12px);
+}
+.estop-soft-btn svg {
+  color: var(--bad);
+  flex: none;
 }
 .estop-soft-btn .lbl {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  line-height: 1.05;
+  line-height: 1.15;
   text-align: left;
+  min-width: 0;
 }
 .estop-soft-btn .lbl small {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   opacity: 0.85;
   text-transform: uppercase;
@@ -3047,7 +3064,7 @@ body {
   }
 }
 .estop-soft-btn.big {
-  height: 72px;
+  min-height: 72px;
   min-width: 150px;
   padding: 0 18px;
   font-size: 17px;
@@ -3158,4 +3175,596 @@ body {
     justify-content: flex-end;
     gap: 4px;
   }
+}
+
+/* ======================================================================
+   BUTTON SYSTEM v2 — one set of rules for every command control.
+   - min-height 48 px (56 px in execution mode), consistent padding,
+     icon + label gap 8 px, label centred both ways;
+   - labels wrap onto (at most) 2 centred lines instead of overflowing,
+     never clipped; `nowrap` only where the width is guaranteed;
+   - flex children can shrink (min-width: 0) so rows reflow, never overflow.
+   ====================================================================== */
+.btn {
+  min-height: 48px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 16px;
+  gap: 8px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+.btn > svg {
+  flex: none;
+}
+.btn > span {
+  min-width: 0;
+  text-wrap: balance;
+}
+.btn-sm {
+  min-height: 48px;
+  padding: 6px 12px;
+  font-size: 14px;
+  gap: 6px;
+}
+.btn-lg {
+  min-height: 56px;
+  padding: 8px 18px;
+  font-size: 16px;
+}
+.btn-xl {
+  min-height: clamp(64px, 10vw, 80px);
+  padding: 8px clamp(14px, 3vw, 28px);
+  font-size: clamp(18px, 4.6vw, 24px);
+  line-height: 1.1;
+  gap: 10px;
+}
+/* icon above label: compact command buttons in tight rows (e.g. execution nav) */
+.btn.btn-stack {
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  font-size: clamp(13px, 3.6vw, 16px);
+}
+/* icon-only buttons are reserved for obvious actions (close, back, edit/delete a row) */
+.icon-btn {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.icon-btn svg {
+  flex: none;
+}
+/* rows of buttons: always wrap, items share space, labels may wrap */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: stretch;
+}
+.btn-row > .btn {
+  flex: 1 1 auto;
+}
+.btn-row.center-x {
+  justify-content: center;
+}
+.row.gap.wrap > .btn {
+  flex: 0 1 auto;
+}
+.min0 {
+  min-width: 0;
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* segmented controls (step sizes, filters, options): equal segments that wrap */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.field > .segmented,
+.card > .segmented,
+.wizard-body .segmented {
+  width: 100%;
+}
+.segmented button {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  justify-content: center;
+  text-align: center;
+  line-height: 1.15;
+  padding: 6px 12px;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+/* tabs: scroll horizontally with snap, never clip a label */
+.tabs {
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tabs a {
+  scroll-snap-align: start;
+  flex: none;
+  min-height: 48px;
+}
+
+/* ---------- top bar on phones: position · status · STOP always fit ---------- */
+.topbar-right {
+  min-width: 0;
+}
+.conn-pill {
+  min-width: 0;
+  max-width: 100%;
+}
+.conn-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stop-btn {
+  flex: none;
+  justify-content: center;
+}
+@media (max-width: 760px) {
+  .topbar {
+    gap: 8px;
+  }
+  .brand {
+    flex: none;
+  }
+  .conn-pill {
+    height: 40px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+  .stop-btn:not(.big) {
+    height: 40px;
+    padding: 0 12px;
+  }
+  .mini-pos {
+    font-size: 17px;
+    padding: 0 2px;
+  }
+}
+@media (max-width: 380px) {
+  .mini-pos small {
+    display: none;
+  }
+  .demo-tag {
+    padding: 2px 4px;
+  }
+  .stop-btn:not(.big) {
+    padding: 0 10px;
+    letter-spacing: 0.02em;
+  }
+  .stop-btn:not(.big) svg {
+    display: none;
+  }
+}
+
+/* ---------- execution mode ---------- */
+.exec .btn {
+  min-height: 56px;
+}
+.exec-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.exec-actions > .btn,
+.exec-actions > .stop-btn,
+.exec-actions > .estop-soft-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(72px, 12vw, 88px);
+  font-size: clamp(20px, 5.4vw, 26px);
+}
+.exec-actions > .estop-soft-btn {
+  justify-content: center;
+}
+.exec-secondary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.exec-secondary .btn {
+  min-height: 60px;
+  min-width: 0;
+}
+.exec-secondary > .btn:nth-last-child(2) {
+  margin-left: 0;
+}
+.counter {
+  display: grid;
+  grid-template-columns: 60px minmax(64px, auto) 60px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.counter .btn {
+  padding: 0;
+}
+.counter-val {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  min-width: 0;
+}
+.counter-val b {
+  font-size: 28px;
+  font-weight: 800;
+}
+.counter-val small {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+.counter span.counter-val {
+  min-width: 64px;
+  font-size: inherit;
+}
+.exec-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .exec-secondary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exec-secondary .btn {
+    min-height: 64px;
+    min-width: 0;
+    padding: 6px 6px;
+  }
+  .exec-secondary .btn span {
+    display: inline;
+  }
+  .counter {
+    grid-template-columns: 72px minmax(0, 1fr) 72px;
+  }
+  .counter .btn {
+    min-width: 0;
+  }
+}
+
+/* ---------- manual ---------- */
+.manual-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.manual-actions > .btn,
+.manual-actions > .stop-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(64px, 10vw, 76px);
+}
+.manual-actions > .stop-btn.big {
+  padding: 0 12px;
+  font-size: clamp(18px, 4.6vw, 22px);
+}
+@media (max-width: 560px) {
+  .manual-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .manual-actions > .manual-goto {
+    grid-column: 1 / -1;
+  }
+}
+.jog-pad .btn {
+  min-height: clamp(64px, 12vw, 76px);
+}
+.hold-btn > span {
+  font-size: 15px;
+  line-height: 1.15;
+}
+.fav.editing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px;
+  gap: 6px;
+  align-items: stretch;
+}
+.fav.editing .fav-x {
+  position: static;
+  width: 48px;
+  height: auto;
+  min-height: 48px;
+}
+.fav-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr));
+}
+
+/* ---------- software E-STOP sizes ---------- */
+.estop-soft-btn {
+  min-height: 48px;
+  height: auto;
+  padding: 6px 12px;
+  max-width: 100%;
+}
+.estop-soft-btn.big {
+  min-height: 72px;
+  height: auto;
+  min-width: 0;
+}
+
+/* ---------- parts table: card layout whenever its column is narrow (container query) ---------- */
+.table-wrap:has(> .parts-table) {
+  container: parts / inline-size;
+}
+.parts-table .badges {
+  min-width: 0;
+}
+@container parts (max-width: 760px) {
+  .parts-table .hide-sm {
+    display: none;
+  }
+  .parts-table thead {
+    display: none;
+  }
+  .parts-table,
+  .parts-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .parts-table tr {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'idx name pos'
+      'idx qty act';
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 10px 10px 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .parts-table td,
+  .parts-table tr:last-child td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .parts-table td.c-idx {
+    grid-area: idx;
+    align-self: start;
+    padding-top: 3px;
+  }
+  .parts-table td.c-name {
+    grid-area: name;
+  }
+  .parts-table td.c-pos {
+    grid-area: pos;
+    font-size: 20px;
+  }
+  .parts-table td.c-qty {
+    grid-area: qty;
+    text-align: left;
+  }
+  .parts-table td.c-qty .show-sm {
+    display: inline;
+  }
+  .parts-table td.c-act {
+    grid-area: act;
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+}
+
+/* ---------- saw profiles + mounting wizard ---------- */
+.saw-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 16px;
+}
+.saw-card.active {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.saw-top {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.saw-top h3 {
+  font-size: 18px;
+}
+.saw-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  flex: none;
+}
+.saw-kv dd {
+  overflow-wrap: anywhere;
+}
+.side-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+}
+.side-svg.compact {
+  max-width: 300px;
+}
+.sd-rail {
+  fill: var(--surface3);
+}
+.sd-stop {
+  fill: var(--accent);
+}
+.sd-piece {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  stroke: var(--accent);
+  stroke-width: 1;
+}
+.sd-table {
+  fill: var(--surface2);
+  stroke: var(--border2);
+}
+.sd-blade {
+  fill: var(--bad);
+}
+.sd-dim {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  fill: none;
+}
+.sd-text {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.sd-text.strong {
+  fill: var(--accent);
+}
+.side-pick {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.side-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--border2);
+  background: var(--bg2);
+  color: var(--text2);
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+}
+.side-opt.on {
+  border-color: var(--accent);
+  color: var(--text);
+  background: var(--accent-soft);
+}
+.side-opt .side-svg {
+  max-width: 100%;
+}
+.form-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.wizard-steps li em {
+  font-style: normal;
+}
+@media (max-width: 760px) {
+  .wizard-steps li:not(.on) em {
+    display: none;
+  }
+}
+.modal-foot .grow {
+  flex: 1 1 0;
+}
+.wizard-body > * {
+  max-width: 100%;
+}
+.wizard-body > .btn-row,
+.wizard-body > .field,
+.wizard-body > .form-grid,
+.wizard-body > .segmented,
+.wizard-body > .measure-row {
+  align-self: stretch;
+}
+.modal-foot {
+  flex-wrap: wrap;
+}
+
+/* never split a word inside a button: give the label room instead */
+.btn {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+/* manual actions: "go to" spans the full row, Home + STOP share the second row on every width
+   (the card can be narrow on tablets/desktop, where three columns made "Referențiere" overflow) */
+.manual-actions {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.manual-actions > .manual-goto {
+  grid-column: 1 / -1;
+}
+.manual-actions > .btn:not(.manual-goto),
+.manual-actions > .stop-btn {
+  gap: 8px;
+  padding: 6px 10px;
+}
+@media (max-width: 560px) {
+  .manual-actions > .btn:not(.manual-goto),
+  .manual-actions > .stop-btn {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px;
+    font-size: clamp(15px, 4.4vw, 18px);
+  }
+}
+.estop-soft-btn .lbl {
+  line-height: 1.2;
+  gap: 2px;
+}
+.estop-soft-btn .lbl small {
+  line-height: 1.1;
+}
+/* wizard progress: compact numbered chips on phones (the step title is in the card) */
+@media (max-width: 760px) {
+  .wizard-steps {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+  .wizard-steps li {
+    padding: 6px;
+    flex: 0 0 auto;
+  }
+  .wizard-steps li.on em {
+    display: none;
+  }
+  .wizard-steps li span {
+    width: 26px;
+    height: 26px;
+    font-size: 13px;
+  }
+}
+.side-opt .sd-text {
+  display: none;
+}
+
+.banner.saw-note {
+  align-items: flex-start;
+  font-weight: 500;
+  line-height: 1.45;
+}
+.banner.saw-note > svg {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  color: var(--info);
 }

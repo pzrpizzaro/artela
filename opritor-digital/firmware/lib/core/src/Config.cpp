@@ -57,6 +57,7 @@ void Config::clampAll() {
   maxFollowingError = clampf(maxFollowingError, 0.01f, 50.0f);
   tempCal = clampf(tempCal, -20.0f, 60.0f);
   if (units != "mm" && units != "in") units = "mm";
+  if (installSide != "left" && installSide != "right") installSide = "left";
   if (staSsid.size() > 32) staSsid.resize(32);
   if (staPass.size() > 63) staPass.resize(63);
   if (!apPass.empty() && apPass.size() < 8) apPass.clear();  // WPA2: minim 8
@@ -124,9 +125,10 @@ ErrorCode Config::apply(JsonObjectConst in, std::string* errMsg) {
     else if (!std::strcmp(k, "encoderMmPerCount")) ok = numF(n.encoderMmPerCount) && n.encoderMmPerCount != 0;
     else if (!std::strcmp(k, "maxFollowingError")) ok = numF(n.maxFollowingError);
     else if (!std::strcmp(k, "requireConfirm")) ok = boolV(n.requireConfirm);
-    else if (!std::strcmp(k, "interlockEnabled")) ok = boolV(n.interlockEnabled);
     else if (!std::strcmp(k, "units")) {
       ok = strV(n.units, false) && (n.units == "mm" || n.units == "in");
+    } else if (!std::strcmp(k, "installSide")) {
+      ok = strV(n.installSide, false) && (n.installSide == "left" || n.installSide == "right");
     } else if (!std::strcmp(k, "staSsid")) ok = strV(n.staSsid, false);
     else if (!std::strcmp(k, "staPass")) ok = strV(n.staPass, true);
     else if (!std::strcmp(k, "apPass")) {
@@ -169,8 +171,8 @@ void Config::toJson(JsonObject o, bool includeSecrets) const {
   o["encoderMmPerCount"] = encoderMmPerCount;
   o["maxFollowingError"] = maxFollowingError;
   o["requireConfirm"] = requireConfirm;
-  o["interlockEnabled"] = interlockEnabled;
   o["units"] = units;
+  o["installSide"] = installSide;
   o["staSsid"] = staSsid;
   if (includeSecrets) {
     o["staPass"] = staPass;

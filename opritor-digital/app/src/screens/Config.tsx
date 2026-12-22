@@ -15,7 +15,7 @@ const GROUPS: { title: Key; nums: [NumKey, string, number?][]; bools?: BoolKey[]
   { title: 'cfg.g.limits', nums: [['minPos', 'mm'], ['maxPos', 'mm']] },
   { title: 'cfg.g.precision', nums: [['backlash', 'mm', 0.01], ['approachDir', '±1', 1], ['approachDist', 'mm', 0.1]] },
   { title: 'cfg.g.encoder', nums: [['encoderMmPerCount', 'mm', 0.0001], ['maxFollowingError', 'mm', 0.01]], bools: ['useEncoder'] },
-  { title: 'cfg.g.safety', nums: [], bools: ['requireConfirm', 'interlockEnabled'] },
+  { title: 'cfg.g.safety', nums: [], bools: ['requireConfirm'] },
 ];
 
 export function ConfigScreen() {

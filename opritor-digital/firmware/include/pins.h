@@ -19,7 +19,8 @@ constexpr uint8_t HOME = 8;           // IN, LOW  = la home
 constexpr uint8_t LIMIT_FAR = 9;      // IN, HIGH = limita atinsa SAU fir rupt (NC, fail-safe)
 constexpr uint8_t ESTOP_SENSE = 10;   // IN, HIGH = E-STOP apasat / lant intrerupt (fail-safe)
 constexpr uint8_t CONFIRM_BTN = 11;   // IN, LOW  = buton CONFIRM apasat
-constexpr uint8_t SAW_INTERLOCK = 13; // IN, LOW  = panza PORNITA
+// (GPIO 13 nu mai este intrare: fosta intrare „panza pornita” a fost eliminata in v1.1 -
+//  opritorul NU comanda si NU citeste fierastraul; acum este DE/RE pentru RS485, mai jos.)
 
 // --- iesiri ---
 constexpr uint8_t CONFIRM_LED = 12;  // OUT, HIGH = LED buton aprins (PWM LEDC)
@@ -30,6 +31,14 @@ constexpr uint8_t STATUS_LED = 47;   // WS2812B x3 (GRB) prin 74AHCT1G125
 constexpr uint8_t ENC_A = 14;
 constexpr uint8_t ENC_B = 15;
 constexpr uint8_t ENC_Z = 16;  // index optional, HIGH activ
+
+// --- RS485 catre afisajul local (Waveshare ESP32-S3-Touch-LCD-4.3), half-duplex ---
+// UART2, 115200 8N1, JSON pe linii (PROTOCOL.md, „Transporturi”). Transceiver 3,3 V
+// (ex. MAX3485 / SP3485): DE si /RE legate impreuna, comandate de UART ca RTS
+// (UART_MODE_RS485_HALF_DUPLEX: activ doar cat se transmite).
+constexpr uint8_t RS485_TX = 39;  // UART2 TX -> DI  (GPIO39 = MTCK; JTAG pe USB ramane disponibil)
+constexpr uint8_t RS485_RX = 40;  // UART2 RX <- RO  (GPIO40 = MTDO)
+constexpr uint8_t RS485_DE = 13;  // OUT (RTS UART2), HIGH = transmisie, LOW = receptie; pull-down pe placa
 
 // --- analogic / rezervat ---
 constexpr uint8_t VIN_SENSE = 1;   // ADC1_CH0, Vin = Vadc * 11
@@ -42,7 +51,6 @@ constexpr bool HOME_ACTIVE_HIGH = false;
 constexpr bool LIMIT_ACTIVE_HIGH = true;
 constexpr bool ESTOP_ACTIVE_HIGH = true;
 constexpr bool CONFIRM_ACTIVE_HIGH = false;
-constexpr bool INTERLOCK_ACTIVE_HIGH = false;
 constexpr bool DIAG_ACTIVE_HIGH = true;
 constexpr bool EN_ACTIVE_HIGH = true;
 

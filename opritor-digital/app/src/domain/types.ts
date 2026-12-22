@@ -77,6 +77,28 @@ export interface Blade {
   lastSharpened?: number;
 }
 
+/**
+ * Saw profile: how the stop is mounted on one particular bench saw. The device position is
+ * always "distance from the blade to the stop face"; these values let one stop work on any
+ * stationary bench saw (left/right of the blade, any rail length) and let a workshop switch
+ * between several saws. The blade (diameter, kerf) comes from the blade library.
+ */
+export interface SawProfile {
+  id: string;
+  name: string;
+  bladeId: string;
+  /** stop installed left or right of the blade (device cfg.installSide) — drawing/display only */
+  installSide: ReferenceSide;
+  /** closest distance blade → stop face (device cfg.minPos, typically 130) */
+  minPos: number;
+  /** farthest position (device cfg.maxPos): 1130/1630/2130/3130 for 1/1.5/2/3 m rails */
+  maxPos: number;
+  /** blade reference: stop-face position when the home sensor switches (device cfg.homeOffset) */
+  homeOffset: number;
+  /** motor at the far end of the rail (the only physical variant) => invertDir = true */
+  invertDir: boolean;
+}
+
 export interface CutSettings {
   kerf: number;
   dimensionMode: DimensionMode;

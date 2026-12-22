@@ -31,8 +31,12 @@ struct Config {
   float encoderMmPerCount = 0.001953125f;  // AS5311 (2 mm/1024); negativ = sens encoder inversat
   float maxFollowingError = 0.3f;
   bool requireConfirm = true;
-  bool interlockEnabled = false;
   std::string units = "mm";
+  // v1.1: partea pe care e montat opritorul fata de panza ("left" | "right"). Sir OPAC pentru
+  // firmware (doar afisare/desen in aplicatie si pe afisaj): montajul stanga/dreapta NU schimba
+  // miscarea (X creste mereu dinspre panza, home la capatul dinspre panza, limita la capatul opus).
+  // Singura varianta fizica este pozitia motorului: la capatul opus panzei => invertDir = true.
+  std::string installSide = "left";
 
   // --- extensii (aditive, nu sunt in tabelul din PROTOCOL.md) ---
   std::string staSsid;  // retea Wi-Fi atelier (gol = doar AP)

@@ -1,7 +1,7 @@
 import { useT, type Key } from '../i18n';
-import { useSettings, type Lang, type Theme } from '../store/settings';
+import { useActiveProfile, useSettings, type Lang, type Theme } from '../store/settings';
 import { useData } from '../store/data';
-import type { ReferenceSide, Units } from '../domain/types';
+import type { Units } from '../domain/types';
 import { Btn, Card, NumberField, Segmented, Select, TextField, Toggle, downloadFile, pickFile, toast, ProBadge } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { navigate } from '../ui/router';
@@ -17,6 +17,8 @@ export function SettingsScreen() {
   const pro = usePro();
   const blades = useData((d) => d.blades);
   const pwa = usePwa();
+  const profile = useActiveProfile();
+  const kerf = blades.find((b) => b.id === profile.bladeId)?.kerf ?? blades[0]?.kerf ?? 3.2;
 
   const uploadLogo = async () => {
     const file = await pickFile('image/*');
@@ -65,11 +67,17 @@ export function SettingsScreen() {
         </Card>
 
         <Card title={t('settings.cutting')}>
-          <div className="field">
-            <span className="field-label">{t('settings.refSide')}</span>
-            <Segmented<ReferenceSide> label={t('settings.refSide')} value={s.refSide} onChange={(v) => set({ refSide: v })} options={[{ value: 'left', label: t('settings.left') }, { value: 'right', label: t('settings.right') }]} />
-          </div>
-          <KerfDiagram kerf={blades[0]?.kerf ?? 3.2} />
+          <button className="tool-item" onClick={() => navigate('/settings/saws')}>
+            <Icon name="saw" size={26} />
+            <div>
+              <b>{t('saws.title')}</b>
+              <small>
+                {t('saws.activeShort', { name: profile.name, side: t(profile.installSide === 'left' ? 'saws.sideLeftShort' : 'saws.sideRightShort') })}
+              </small>
+            </div>
+            <Icon name="next" />
+          </button>
+          <KerfDiagram kerf={kerf} />
           <NumberField label={t('settings.flipOffset')} value={s.flipOffset} onChange={(v) => set({ flipOffset: v })} suffix="mm" hint={t('settings.flipHint')} />
           <Select label={t('settings.defaultSort')} value={s.defaultSort} onChange={(v) => set({ defaultSort: v })} options={SORTS.map((x) => ({ value: x, label: t(`sort.${x}` as Key) }))} />
           <Toggle label={t('settings.autoAdvance')} hint={t('settings.autoAdvanceHint')} checked={s.autoAdvance} onChange={(v) => set({ autoAdvance: v })} />

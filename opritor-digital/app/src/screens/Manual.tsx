@@ -102,8 +102,8 @@ export function ManualScreen() {
               </div>
             </div>
           )}
-          <div className="row gap wrap">
-            <Btn kind="primary" size="xl" icon="keypad" className="grow" disabled={!connected || !homed || !idle} onClick={() => setPadOpen(true)}>
+          <div className="manual-actions">
+            <Btn kind="primary" size="xl" icon="keypad" className="manual-goto" disabled={!connected || !homed || !idle} onClick={() => setPadOpen(true)}>
               {t('manual.goto')}
             </Btn>
             <Btn size="xl" icon="home" disabled={!connected || !idle} onClick={() => cmd({ t: 'home' })} label={t('common.home')}>
@@ -178,14 +178,14 @@ export function ManualScreen() {
         >
           <div className="fav-grid">
             {favourites.map((v, i) => (
-              <div key={`${v}-${i}`} className="fav">
+              <div key={`${v}-${i}`} className={`fav ${editFav ? 'editing' : ''}`}>
                 <button className="fav-btn tnum" disabled={!connected || !homed || !idle || editFav} onClick={() => goTo(v)} aria-label={`${t('manual.goto')} ${f.len(v)}`}>
                   {f.len(v, 1)}
                   <small>{f.unit}</small>
                 </button>
                 {editFav && (
                   <button className="icon-btn danger fav-x" aria-label={`${t('common.delete')} ${f.len(v)}`} onClick={() => setS({ favourites: favourites.filter((_, j) => j !== i) })}>
-                    <Icon name="x" size={16} />
+                    <Icon name="trash" size={18} />
                   </button>
                 )}
               </div>

@@ -63,7 +63,6 @@ export function runSimScript(script: Line[]): Out[] {
     } else if (o._input) {
       const inp = o._input as Record<string, boolean>;
       if (typeof inp.estop === 'boolean') s.setEstop(inp.estop);
-      if (typeof inp.interlock === 'boolean') s.setInterlock(inp.interlock);
       if (typeof inp.driverFault === 'boolean') s.driverFault = inp.driverFault;
       if (typeof inp.confirm === 'boolean') {
         if (inp.confirm && !confirmPrev) s.pressConfirm();

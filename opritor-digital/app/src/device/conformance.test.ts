@@ -473,26 +473,19 @@ const SCENARIOS: Record<string, () => Line[]> = {
     snap('nopos'),
     c('getConfig'),
   ],
-  'interlock: refuses motion, stops a running move': () => [
+  'installSide (v1.1) + legacy interlock key ignored': () => [
     hello(),
     noConfirm(),
     ...homed(),
-    input({ interlock: true }),
-    adv(20),
-    c('move', { pos: 600 }), // interlock disabled: input reported but ignored
+    c('setConfig', { cfg: { installSide: 'right' } }),
+    c('setConfig', { cfg: { installSide: 'middle' } }), // BAD_REQUEST, nothing changes
+    c('setConfig', { cfg: { installSide: 2 } }),
+    c('setConfig', { cfg: { interlockEnabled: true, maxSpeed: 200 } }), // removed in v1.1: unknown key ignored
+    c('move', { pos: 600 }),
     wait(),
-    c('setConfig', { cfg: { interlockEnabled: true } }),
+    c('setConfig', { cfg: { installSide: 'left', invertDir: true } }), // motor at the far end: re-homing required
     c('move', { pos: 700 }),
-    c('home'),
-    c('jog', { dist: 2 }),
-    c('jogStart', { dir: 1 }),
-    input({ interlock: false }),
-    adv(20),
-    c('move', { pos: 1500 }),
-    adv(300),
-    input({ interlock: true }),
-    adv(20),
-    wait(),
+    c('getConfig'),
     snap('nopos'),
   ],
   'faults: driver DIAG, far hardware limit': () => [

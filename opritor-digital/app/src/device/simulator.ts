@@ -73,7 +73,6 @@ export class DeviceSimulator {
   safetyLog: string[] = [];
   // hardware inputs
   estopButton = false;
-  interlockInput = false;
   /** DIAG pin of the driver (stall / driver error) — level, like the real input */
   driverFault = false;
 
@@ -202,7 +201,6 @@ export class DeviceSimulator {
       pos: round3(this.pos),
       target: t === null ? null : round3(t),
       homed: this.homed,
-      interlock: this.interlockInput,
       confirmRequired: this.pending,
     };
     if (this.cfg.useEncoder) {
@@ -264,10 +262,6 @@ export class DeviceSimulator {
     this.homed = false;
     this.event('estop', { src: 'hw' });
     this.logMsg('warn', 'E-STOP hardware activ');
-    this.sendStatus();
-  }
-  setInterlock(active: boolean) {
-    this.interlockInput = active;
     this.sendStatus();
   }
   /** Inject a fault (demo): 'stall' (driver DIAG), 'limit' (far limit switch) or 'followingError'. */
@@ -387,7 +381,7 @@ export class DeviceSimulator {
         const old = this.cfg;
         this.cfg = r.cfg;
         this.onConfigChanged(old);
-        this.safety(`config salvata (requireConfirm=${this.cfg.requireConfirm ? 1 : 0}, interlock=${this.cfg.interlockEnabled ? 1 : 0})`);
+        this.safety(`config salvata (requireConfirm=${this.cfg.requireConfirm ? 1 : 0}})`);
         this.ack(id);
         this.reply(this.info());
         return;
@@ -433,7 +427,6 @@ export class DeviceSimulator {
     if (this.state === 'boot') return 'BUSY';
     if (needHomed && !this.homed) return 'NOT_HOMED';
     if (this.state === 'homing') return 'BUSY';
-    if (this.cfg.interlockEnabled && this.interlockInput) return 'INTERLOCK';
     return null;
   }
   /** Resolution of one motor step (positions are integer steps on the board). */
@@ -450,7 +443,6 @@ export class DeviceSimulator {
     if (this.state === 'estop') return 'ESTOP';
     if (this.state === 'fault') return 'FAULT';
     if (this.moving) return 'BUSY';
-    if (this.cfg.interlockEnabled && this.interlockInput) return 'INTERLOCK';
     this.pending = false;
     this.continuousJog = false;
     this.hasTarget = false;
@@ -757,12 +749,6 @@ export class DeviceSimulator {
         }
       }
     }
-    if (this.cfg.interlockEnabled && this.interlockInput && !this.stopping && this.moving) {
-      this.brakeStop();
-      this.stopping = true;
-      this.continuousJog = false;
-      this.logMsg('warn', 'panza pornita (interlock): miscare oprita');
-    }
     if (this.continuousJog && this.state === 'jogging' && !this.stopping && this.now - this.lastFeedMs > JOG_WATCHDOG_MS) {
       this.brakeStop();
       this.stopping = true;
@@ -925,7 +911,6 @@ const DEFAULT_MSG: Record<ErrCode, string> = {
   OUT_OF_RANGE: 'pozitie in afara limitelor',
   ESTOP: 'E-STOP activ',
   BUSY: 'ocupat: miscare in curs',
-  INTERLOCK: 'panza este pornita',
   BAD_REQUEST: 'cerere invalida',
   FAULT: 'defect: resetati (estopReset) si refaceti referentierea',
   NOT_PRO: 'functie disponibila doar in versiunea Pro',

@@ -9,7 +9,6 @@ const char* to_cstr(ErrorCode e) {
     case ErrorCode::OUT_OF_RANGE: return "OUT_OF_RANGE";
     case ErrorCode::ESTOP: return "ESTOP";
     case ErrorCode::BUSY: return "BUSY";
-    case ErrorCode::INTERLOCK: return "INTERLOCK";
     case ErrorCode::BAD_REQUEST: return "BAD_REQUEST";
     case ErrorCode::FAULT: return "FAULT";
     case ErrorCode::NOT_PRO: return "NOT_PRO";

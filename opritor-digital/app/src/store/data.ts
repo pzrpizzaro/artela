@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { Blade, Part, Project, StockItem } from '../domain/types';
 import type { CutRecord } from '../domain/stats';
 import { store, uid } from './db';
+import { useSettings } from './settings';
 
 export const DEFAULT_BLADES: Blade[] = [
   { id: 'blade-default', name: 'Universală 250 × 3,2 Z60', diameter: 250, kerf: 3.2, teeth: 60, calibrationOffset: 0, usageSeconds: 0, sharpenEveryHours: 40 },
@@ -91,7 +92,9 @@ export const useData = create<DataState>((set, get) => ({
     await store.put('projects', np);
   },
   async createProject(p) {
-    const np = newProject(p);
+    // new projects use the blade of the active saw profile
+    const bladeId = useSettings.getState().loaded ? useSettings.getState().activeProfile().bladeId : undefined;
+    const np = newProject({ ...(bladeId && get().blades.some((b) => b.id === bladeId) ? { bladeId } : {}), ...p });
     await get().saveProject(np);
     return np;
   },

@@ -12,7 +12,6 @@ struct Inputs {
   bool home = false;       // senzor de referinta activ
   bool limit = false;      // limita hardware capat opus (NC: fir rupt => activ)
   bool confirm = false;    // buton fizic CONFIRM apasat
-  bool interlock = false;  // panza pornita
   bool driverFault = false;  // DIAG TMC2209 (stall / eroare driver)
 };
 

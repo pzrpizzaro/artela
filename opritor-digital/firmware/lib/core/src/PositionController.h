@@ -89,7 +89,6 @@ class PositionController {
   bool hasTarget() const;
   float targetMm() const;
   bool confirmRequired() const { return pending_; }
-  bool interlockActive() const { return inputs_.interlock; }
   const Inputs& inputs() const { return inputs_; }
   bool encoderActive() const { return cfg_.useEncoder; }
   float encoderPosMm() const;

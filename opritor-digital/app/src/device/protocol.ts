@@ -1,8 +1,10 @@
 // Types mirroring PROTOCOL.md (binding contract). All positions in mm.
 
+export type MountSide = 'left' | 'right';
+
 export type DeviceState = 'boot' | 'needsHoming' | 'homing' | 'idle' | 'moving' | 'jogging' | 'estop' | 'fault';
 
-export type ErrCode = 'NOT_HOMED' | 'OUT_OF_RANGE' | 'ESTOP' | 'BUSY' | 'INTERLOCK' | 'BAD_REQUEST' | 'FAULT' | 'NOT_PRO' | 'AUTH';
+export type ErrCode = 'NOT_HOMED' | 'OUT_OF_RANGE' | 'ESTOP' | 'BUSY' | 'BAD_REQUEST' | 'FAULT' | 'NOT_PRO' | 'AUTH';
 
 export interface DeviceConfig {
   stepsPerMm: number;
@@ -23,8 +25,9 @@ export interface DeviceConfig {
   encoderMmPerCount: number;
   maxFollowingError: number;
   requireConfirm: boolean;
-  interlockEnabled: boolean;
   units: 'mm' | 'in';
+  /** v1.1: stop installed left or right of the blade — opaque display setting, does not change motion. Older firmware may not send it. */
+  installSide?: MountSide;
   // --- PROTOCOL v1 extensions (optional: older firmware may not send them) ---
   /** workshop Wi-Fi network (empty = AP only) */
   staSsid?: string;
@@ -58,8 +61,8 @@ export const DEFAULT_CONFIG: DeviceConfig = {
   encoderMmPerCount: 0.001953125,
   maxFollowingError: 0.3,
   requireConfirm: true,
-  interlockEnabled: false,
   units: 'mm',
+  installSide: 'left',
   staSsid: '',
   staPass: '',
   apPass: '',
@@ -122,7 +125,6 @@ export interface StatusMsg {
   homed: boolean;
   encPos?: number;
   err?: number;
-  interlock: boolean;
   confirmRequired: boolean;
   /** optional diagnostics: supply voltage (V) and board temperature (°C) */
   vin?: number;

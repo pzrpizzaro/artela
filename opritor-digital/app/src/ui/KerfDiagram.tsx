@@ -1,11 +1,11 @@
 import { useFmt, useT } from '../i18n';
-import { useSettings } from '../store/settings';
+import { useActiveProfile } from '../store/settings';
 
 /** Explains the stop-position convention: piece = position, kerf on the waste side. */
 export function KerfDiagram({ kerf, position }: { kerf: number; position?: number }) {
   const t = useT();
   const f = useFmt();
-  const side = useSettings((s) => s.refSide);
+  const side = useActiveProfile().installSide;
   const flip = side === 'right';
   return (
     <svg viewBox="0 0 360 120" className="kerf-svg" role="img" aria-label={t('kerf.how')}>

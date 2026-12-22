@@ -72,8 +72,14 @@ for (const vp of VIEWPORTS) {
     await shot(page, vp.name, '10-manual');
 
     await page.goto('/?demo#/device/calibrate');
-    await page.getByRole('button', { name: 'Începe calibrarea completă' }).click();
+    await expect(page.getByRole('radio', { name: 'Dreapta pânzei' })).toBeVisible();
     await shot(page, vp.name, '11-calibrate');
+    await page.getByRole('button', { name: 'Aplică și continuă' }).click();
+    await page.getByRole('button', { name: 'Da, corect' }).click();
+    await shot(page, vp.name, '11b-calibrate-direction');
+    await page.goto('/?demo#/settings/saws');
+    await expect(page.getByRole('heading', { name: 'Profiluri fierăstrău' })).toBeVisible();
+    await shot(page, vp.name, '21-saws');
     await page.goto('/?demo#/device/config');
     await expect(page.getByRole('heading', { name: 'Mișcare' })).toBeVisible();
     await shot(page, vp.name, '12-config');
@@ -83,6 +89,15 @@ for (const vp of VIEWPORTS) {
     await shot(page, vp.name, '14-settings');
     await page.goto('/?demo#/settings/blades');
     await shot(page, vp.name, '15-blades');
+    // English execution screen (longer labels)
+    await page.goto('/?demo#/settings');
+    await page.getByRole('radio', { name: 'English' }).click();
+    await page.goto(projectUrl.replace('/project/', '/execute/'));
+    await shot(page, vp.name, '22-execute-en');
+    await page.goto('/?demo#/manual');
+    await shot(page, vp.name, '23-manual-en');
+    await page.goto('/?demo#/settings');
+    await page.getByRole('radio', { name: 'Română' }).click();
     await page.goto('/?demo#/stats');
     await shot(page, vp.name, '16-stats');
     await page.goto(projectUrl.replace('/project/', '/print/'));

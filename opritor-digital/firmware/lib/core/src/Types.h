@@ -10,7 +10,6 @@ enum class ErrorCode : uint8_t {
   OUT_OF_RANGE,
   ESTOP,
   BUSY,
-  INTERLOCK,
   BAD_REQUEST,
   FAULT,
   NOT_PRO,
