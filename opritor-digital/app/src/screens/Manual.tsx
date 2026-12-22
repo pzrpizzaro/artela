@@ -5,7 +5,7 @@ import { useSettings } from '../store/settings';
 import { Btn, Card, Segmented } from '../ui/kit';
 import { NumPad } from '../ui/NumPad';
 import { Icon } from '../ui/Icon';
-import { DeviceBanner, StopButton } from '../ui/deviceUi';
+import { DeviceBanner, SoftEstopButton, StopButton } from '../ui/deviceUi';
 import { DEFAULT_CONFIG } from '../device/protocol';
 
 const STEPS = ['0.1', '1', '10', '100'] as const;
@@ -110,6 +110,10 @@ export function ManualScreen() {
               {t('common.home')}
             </Btn>
             <StopButton big />
+          </div>
+          <div className="estop-row">
+            <SoftEstopButton />
+            <span className="muted small">{t('estop.hint')}</span>
           </div>
           <NumPad
             open={padOpen}

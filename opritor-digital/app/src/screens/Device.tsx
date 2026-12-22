@@ -5,7 +5,7 @@ import { useSettings } from '../store/settings';
 import { Btn, Card, Segmented, TextField, ProBadge } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { navigate } from '../ui/router';
-import { stateLabelKey } from '../ui/deviceUi';
+import { ProtoWarning, SoftEstopButton, stateLabelKey } from '../ui/deviceUi';
 
 export function DeviceScreen() {
   const t = useT();
@@ -66,7 +66,10 @@ export function DeviceScreen() {
                 placeholder="192.168.4.1 / opritor.local"
                 hint={`${t('device.url')}: ${wsUrl(h)}`}
               />
-              <TextField label={t('device.token')} value={token} onChange={setToken} placeholder="—" hint={t('device.tokenHint')} />
+              <TextField label={t('device.token')} value={token} onChange={setToken} placeholder="—" hint={t('device.tokenHint')} type="password" />
+              <p className="muted small auth-help" data-testid="auth-help">
+                <Icon name="lock" size={14} /> {t('device.authHelp')}
+              </p>
             </>
           ) : (
             <p className="muted small">{t('device.demoText')}</p>
@@ -77,6 +80,7 @@ export function DeviceScreen() {
               <span>{t('banner.auth')}</span>
             </div>
           )}
+          {connected && <ProtoWarning />}
           <div className={`conn-status c-${dev.conn}`}>
             <span className="dot" />
             <div className="grow">
@@ -106,6 +110,14 @@ export function DeviceScreen() {
             <dd className="tnum">{st ? f.lenU(st.pos, 2) : '—'}</dd>
             <dt>{t('device.target')}</dt>
             <dd className="tnum">{st?.target != null ? f.lenU(st.target, 2) : '—'}</dd>
+            {st?.msg && (st.state === 'fault' || st.state === 'estop') && (
+              <>
+                <dt>{t('device.reason')}</dt>
+                <dd className="bad-text" data-testid="device-reason">
+                  {st.msg}
+                </dd>
+              </>
+            )}
             <dt>{t('device.homed')}</dt>
             <dd>{st ? (st.homed ? t('common.yes') : t('common.no')) : '—'}</dd>
             <dt>{t('device.interlock')}</dt>
@@ -134,7 +146,9 @@ export function DeviceScreen() {
             <Btn icon="undo" disabled={!connected || !(st?.state === 'estop' || st?.state === 'fault')} onClick={() => dev.cmd({ t: 'estopReset' })}>
               {t('banner.reset')}
             </Btn>
+            <SoftEstopButton />
           </div>
+          {connected && <p className="muted small">{t('estop.hint')}</p>}
         </Card>
 
         <Card title={t('device.tools')}>
@@ -176,6 +190,8 @@ export function DeviceScreen() {
             <dd>{dev.info?.hw ?? '—'}</dd>
             <dt>Chip ID</dt>
             <dd className="mono">{dev.info?.chipId ?? '—'}</dd>
+            <dt>{t('device.proto')}</dt>
+            <dd className={dev.info && dev.info.proto !== 1 ? 'warn-text' : ''}>{dev.info ? (dev.info.proto ?? '—') : '—'}</dd>
             <dt>Pro</dt>
             <dd>{dev.info ? (dev.info.pro ? t('common.yes') : t('common.no')) : '—'}</dd>
             <dt>{t('cfg.stepsPerMm')}</dt>
@@ -183,6 +199,28 @@ export function DeviceScreen() {
             <dt>{t('cfg.range')}</dt>
             <dd className="tnum">{dev.cfg ? `${f.num(dev.cfg.minPos)} … ${f.num(dev.cfg.maxPos)} mm` : '—'}</dd>
           </dl>
+        </Card>
+
+        <Card title={t('device.diag')}>
+          <div className="row gap wrap center">
+            <b className="grow">{t('device.safetyLog')}</b>
+            <Btn size="sm" icon="file" disabled={!connected} onClick={() => void dev.readSafetyLog()}>
+              {t('device.safetyLogRead')}
+            </Btn>
+          </div>
+          <p className="muted small">{t('device.safetyLogHint')}</p>
+          {dev.safetyLog &&
+            (dev.safetyLog.length ? (
+              <ol className="log safety-log" aria-label={t('device.safetyLog')} data-testid="safety-log">
+                {[...dev.safetyLog].reverse().map((l, i) => (
+                  <li key={i} className={/estop|fault|limit|stall|eroare|FAULT|E-STOP/i.test(l) ? 'lv-warn' : 'lv-info'}>
+                    <span className="mono small">{l}</span>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="muted small">{t('device.safetyLogEmpty')}</p>
+            ))}
         </Card>
 
         {dev.sim && <DemoPanel />}

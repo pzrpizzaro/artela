@@ -18,12 +18,14 @@ for (const vp of VIEWPORTS) {
     const page = await ctx.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto('/?demo#/projects');
     await expect(page.getByText('Niciun proiect încă')).toBeVisible();
     await shot(page, vp.name, '00-welcome');
     await page.getByRole('button', { name: 'Încarcă exemplu' }).click();
     await expect(page.getByRole('heading', { name: 'Corp bucătărie 60' })).toBeVisible();
     const projectUrl = page.url();
+    await expect(page.locator('.toast')).toHaveCount(0, { timeout: 6000 });
     await shot(page, vp.name, '02-project-parts');
     await page.getByRole('button', { name: 'Lungime', exact: true }).click();
     await page.getByLabel('Expresie lungime').fill('600-2*18');

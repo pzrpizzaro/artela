@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useT, type Key } from '../i18n';
 import { useDevice } from '../store/device';
-import { DEFAULT_CONFIG, type DeviceConfig } from '../device/protocol';
-import { Btn, Card, NumberField, Select, Toggle, toast } from '../ui/kit';
+import { DEFAULT_CONFIG, ENCODER_PRESETS, type DeviceConfig } from '../device/protocol';
+import { Btn, Card, NumberField, Select, TextField, Toggle, toast } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { navigate } from '../ui/router';
 
-type NumKey = { [K in keyof DeviceConfig]: DeviceConfig[K] extends number ? K : never }[keyof DeviceConfig];
-type BoolKey = { [K in keyof DeviceConfig]: DeviceConfig[K] extends boolean ? K : never }[keyof DeviceConfig];
+type NumKey = { [K in keyof DeviceConfig]-?: DeviceConfig[K] extends number ? K : never }[keyof DeviceConfig];
+type BoolKey = { [K in keyof DeviceConfig]-?: DeviceConfig[K] extends boolean ? K : never }[keyof DeviceConfig];
 
 const GROUPS: { title: Key; nums: [NumKey, string, number?][]; bools?: BoolKey[] }[] = [
   { title: 'cfg.g.motion', nums: [['maxSpeed', 'mm/s'], ['accel', 'mm/s²'], ['stepsPerMm', 'pași/mm', 0.0001], ['microsteps', '×', 1], ['motorCurrent', 'mA', 10]], bools: ['invertDir'] },
@@ -72,11 +72,36 @@ export function ConfigScreen() {
               ))}
             </div>
             {g.bools?.map((k) => <Toggle key={k} label={t(`cfg.${k}` as Key)} hint={t(`cfg.${k}Hint` as Key)} checked={draft[k]} onChange={(v) => setDraft({ ...draft, [k]: v })} />)}
+            {g.title === 'cfg.g.encoder' && (
+              <Select<string>
+                label={t('cfg.encPreset')}
+                value={ENCODER_PRESETS.find((p) => Math.abs(Math.abs(draft.encoderMmPerCount) - p.mmPerCount) < 1e-9)?.id ?? 'custom'}
+                onChange={(v) => {
+                  const p = ENCODER_PRESETS.find((x) => x.id === v);
+                  if (p) setDraft({ ...draft, encoderMmPerCount: (draft.encoderMmPerCount < 0 ? -1 : 1) * p.mmPerCount });
+                }}
+                options={[...ENCODER_PRESETS.map((p) => ({ value: p.id as string, label: t(`cfg.encPreset.${p.id}` as Key) })), { value: 'custom', label: t('cfg.encPreset.custom') }]}
+                hint={t('cfg.encPresetHint')}
+              />
+            )}
             {g.title === 'cfg.g.safety' && (
               <Select label={t('cfg.units')} value={draft.units} onChange={(v) => setDraft({ ...draft, units: v })} options={[{ value: 'mm', label: 'mm' }, { value: 'in', label: 'inch' }]} />
             )}
           </Card>
         ))}
+        <Card title={t('cfg.g.network')}>
+          <TextField label={t('cfg.staSsid')} value={draft.staSsid ?? ''} onChange={(v) => setDraft({ ...draft, staSsid: v })} placeholder="—" />
+          <TextField label={t('cfg.staPass')} type="password" value={draft.staPass ?? ''} onChange={(v) => setDraft({ ...draft, staPass: v })} placeholder="—" hint={t('cfg.secretHint')} />
+          <TextField label={t('cfg.apPass')} type="password" value={draft.apPass ?? ''} onChange={(v) => setDraft({ ...draft, apPass: v })} placeholder="—" hint={t('cfg.apPassHint')} />
+        </Card>
+        <Card title={t('cfg.g.advanced')}>
+          <Toggle label={t('cfg.tempComp')} hint={t('cfg.tempCompHint')} checked={!!draft.tempComp} onChange={(v) => setDraft({ ...draft, tempComp: v })} />
+          <div className="form-grid two">
+            <NumberField label={t('cfg.tempCal')} value={draft.tempCal ?? 20} step={0.1} suffix="°C" onChange={(v) => setDraft({ ...draft, tempCal: v })} />
+            <NumberField label={t('cfg.stallThreshold')} value={draft.stallThreshold ?? 60} step={1} suffix="0–255" onChange={(v) => setDraft({ ...draft, stallThreshold: v })} />
+          </div>
+          <Toggle label={t('cfg.stallGuard')} hint={t('cfg.stallGuardHint')} checked={!!draft.stallGuard} onChange={(v) => setDraft({ ...draft, stallGuard: v })} />
+        </Card>
       </div>
     </div>
   );

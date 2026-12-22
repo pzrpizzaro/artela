@@ -5,6 +5,7 @@ import { useSettings } from './store/settings';
 import { useData } from './store/data';
 import { defaultHost, useDevice } from './store/device';
 import { store } from './store/db';
+import { initPwa } from './ui/pwa';
 
 async function boot() {
   const firstRun = (await store.getKv('settings')) === undefined;
@@ -25,8 +26,6 @@ async function boot() {
 createRoot(document.getElementById('root')!).render(<App />);
 void boot();
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
-  });
-}
+// service worker + install prompt only where the browser allows them (https/localhost);
+// over plain http from the board this is a silent no-op
+initPwa(import.meta.env.PROD);

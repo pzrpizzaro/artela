@@ -1,4 +1,4 @@
-import type { AckMsg, AppCommand, AppMsg, DeviceConfig, DeviceMsg, EventMsg, InfoMsg, LogMsg, StatusMsg } from './protocol';
+import { PROTOCOL_VERSION, type AckMsg, type AppCommand, type AppMsg, type DeviceConfig, type DeviceMsg, type EventMsg, type InfoMsg, type LogMsg, type StatusMsg } from './protocol';
 import type { Transport } from './transport';
 
 export type ConnState = 'disconnected' | 'connecting' | 'connected' | 'reconnecting';
@@ -11,11 +11,12 @@ export interface ClientEvents {
   log: (l: LogMsg) => void;
   ack: (a: AckMsg, cmd: AppMsg | undefined) => void;
   cfg: (c: DeviceConfig) => void;
+  safetyLog: (entries: string[]) => void;
 }
 
 export class CommandError extends Error {
   constructor(public ack: AckMsg) {
-    super(ack.msg || ack.err || 'error');
+    super(ack.err ? `${ack.err}${ack.msg && ack.msg !== ack.err ? ': ' + ack.msg : ''}` : ack.msg || 'error');
   }
 }
 
@@ -44,7 +45,7 @@ export class DeviceClient {
   private makeTransport: (() => Transport) | null = null;
   private nextId = 1;
   private pending = new Map<number, Pending>();
-  private listeners: { [K in keyof ClientEvents]: ClientEvents[K][] } = { conn: [], status: [], info: [], event: [], log: [], ack: [], cfg: [] };
+  private listeners: { [K in keyof ClientEvents]: ClientEvents[K][] } = { conn: [], status: [], info: [], event: [], log: [], ack: [], cfg: [], safetyLog: [] };
   private pingTimer: ReturnType<typeof setInterval> | null = null;
   private jogTimer: ReturnType<typeof setInterval> | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -209,6 +210,9 @@ export class DeviceClient {
       case 'log':
         this.emit('log', m);
         break;
+      case 'safetyLog':
+        this.emit('safetyLog', Array.isArray(m.entries) ? m.entries.map(String) : []);
+        break;
     }
   }
 
@@ -233,6 +237,35 @@ export class DeviceClient {
     const a = await this.send(cmd);
     if (!a.ok) throw new CommandError(a);
     return a;
+  }
+
+  /** true when the board speaks a protocol version this app was not written for (info.proto ≠ 1). */
+  get protoMismatch(): boolean {
+    return !!this.info && this.info.proto !== PROTOCOL_VERSION;
+  }
+
+  /** Read the board's persistent safety log (getLog → ack + safetyLog). */
+  async getSafetyLog(timeoutMs = this.opts.ackTimeoutMs): Promise<string[]> {
+    let off: () => void = () => {};
+    const entries = new Promise<string[]>((resolve, reject) => {
+      const timer = setTimeout(() => {
+        off();
+        reject(new Error('timeout'));
+      }, timeoutMs);
+      off = this.on('safetyLog', (e) => {
+        clearTimeout(timer);
+        off();
+        resolve(e);
+      });
+    });
+    entries.catch(() => {});
+    try {
+      await this.command({ t: 'getLog' });
+    } catch (e) {
+      off();
+      throw e;
+    }
+    return entries;
   }
 
   /** Hold-to-jog: start continuous motion and keep it alive with pings. */

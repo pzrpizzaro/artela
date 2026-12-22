@@ -24,6 +24,11 @@ interface DeviceState {
   confirmSupported: boolean;
   /** device refused the pairing token (ack err AUTH) */
   authError: boolean;
+  /** source of the last E-STOP event ('hw' = physical button: reference lost) */
+  lastEstopSrc: string | null;
+  /** entries of the board's safety log (getLog), null = not read yet */
+  safetyLog: string[] | null;
+  readSafetyLog: () => Promise<void>;
   connectDemo: (opts?: { token?: string; simToken?: string }) => void;
   connectDevice: (host: string, token?: string) => void;
   disconnect: () => void;
@@ -59,8 +64,10 @@ export const useDevice = create<DeviceState>((set, get) => {
   client.on('status', (status: StatusMsg) => set({ status }));
   client.on('info', (info: InfoMsg) => set({ info, cfg: info.cfg ?? get().cfg, authError: false }));
   client.on('cfg', (cfg: DeviceConfig) => set({ cfg }));
+  client.on('safetyLog', (entries) => set({ safetyLog: entries }));
   client.on('event', (e: EventMsg) => {
     set({ lastEvent: e });
+    if (e.ev === 'estop') set({ lastEstopSrc: e.data?.src ?? null });
     pushLog('event', e.ev + (e.data ? ' ' + JSON.stringify(e.data) : ''));
   });
   client.on('log', (l: LogMsg) => pushLog(l.level, l.msg));
@@ -85,14 +92,23 @@ export const useDevice = create<DeviceState>((set, get) => {
     sim: null,
     confirmSupported: true,
     authError: false,
+    lastEstopSrc: null,
+    safetyLog: null,
+    async readSafetyLog() {
+      try {
+        set({ safetyLog: await client.getSafetyLog() });
+      } catch (e) {
+        set({ lastError: { t: 'ack', id: -1, ok: false, err: 'FAULT', msg: (e as Error).message } });
+      }
+    },
     connectDemo(opts) {
       const t = new SimTransport({ pro: true, token: opts?.simToken });
-      set({ mode: 'demo', sim: t.sim, url: 'demo', info: null, cfg: null, confirmSupported: true, authError: false });
+      set({ mode: 'demo', sim: t.sim, url: 'demo', info: null, cfg: null, confirmSupported: true, authError: false, safetyLog: null, lastEstopSrc: null });
       client.connect(() => t, opts?.token);
     },
     connectDevice(host, token) {
       const url = wsUrl(host);
-      set({ mode: 'device', sim: null, url, info: null, cfg: null, confirmSupported: true, authError: false });
+      set({ mode: 'device', sim: null, url, info: null, cfg: null, confirmSupported: true, authError: false, safetyLog: null, lastEstopSrc: null });
       client.connect(() => new WsTransport(url), token);
     },
     disconnect() {

@@ -112,8 +112,10 @@ Funcții blocate fără Pro în firmware: `useEncoder` (bucla închisă cu encod
 - După pornire/repornire: `needsHoming`; **nicio mișcare nu este reluată automat** (nici după
   reconectarea aplicației: o mișcare care aștepta confirmarea este anulată la deconectare).
 - E-STOP hardware (`ESTOP_SENSE`, fail-safe): taie VM și EN prin releu; firmware-ul trece în `estop`,
-  dezactivează driverul; `estopReset` este refuzat cât timp butonul este apăsat. Dacă E-STOP a apărut în
-  mișcare, referința se pierde; în repaus se păstrează. La revenire registrele TMC2209 se rescriu.
+  dezactivează driverul; `estopReset` este refuzat cât timp butonul este apăsat. Deoarece releul taie
+  alimentarea motorului (poziția în micropași se poate deplasa), **E-STOP hardware pierde întotdeauna
+  referința**, chiar și în repaus (inclusiv apăsat peste un E-STOP software). E-STOP software (`estop`, OTA):
+  referința se pierde doar dacă era ceva în mișcare. La revenire registrele TMC2209 se rescriu.
 - Limita de capăt (`LIMIT_FAR`, NC, fail-safe) → `fault`; limitele software `minPos..maxPos`.
 - Watchdog jog 500 ms (keep-alive `ping`/`jogStart`), oprire la deconectarea clientului.
 - Interlock „pânză pornită” (`interlockEnabled`): refuz `INTERLOCK`, oprire cu decelerare dacă pornește.
@@ -134,32 +136,18 @@ Până la un `hello` cu token corect, orice altă comandă în afară de `hello`
 `{"t":"ack","ok":false,"err":"AUTH"}`, iar clientul nu primește `status`/`event`/`log`.
 Același token autorizează OTA (`/update?token=` sau antet `X-OTA-Token`).
 
-## Diferențe și extensii față de PROTOCOL.md
+## Protocol (v1) și conformitate cu aplicația
 
-Valori implicite modificate (cerință hardware rev. A, `hardware/CALCULE.md`):
+Toate extensiile firmware-ului (`confirm`, `estop`, `getLog`/`safetyLog`, `AUTH`, `status.msg`, `info.proto`,
+cheile `staSsid`/`staPass`/`apPass`/`tempComp`/`tempCal`/`stallGuard`/`stallThreshold`, formula de calibrare cu
+`homeOffset`, payload-urile evenimentelor, regulile `setConfig`) fac acum parte din `../PROTOCOL.md` (v1).
 
-| Cheie | PROTOCOL | Firmware | Motiv |
-|---|---|---|---|
-| `approachDir` | +1 | **−1** | apropiere finală spre pânză: piesa împinsă nu mișcă opritorul |
-| `homeOffset` | 0 | **130** | fața opritorului nu poate ajunge mai aproape de ~130 mm (de măsurat cu `setZero`) |
-| `minPos` / `maxPos` | 0 / 2000 | **130 / 2130** | cursă 2000 mm |
-| `maxSpeed` (maxim) | – | limitat la **350** mm/s | |
-| homing | – | 40 mm/s, retragere 3 mm, 2 mm/s | repetabilitate ±0,03 mm |
-
-Extensii (aditive):
-
-- Comenzi: `confirm` (confirmă mișcarea în așteptare), `estop` (E-STOP software), `getLog` → `{"t":"safetyLog","entries":[...]}`; `hello.token`.
-- Cod de eroare nou: `AUTH`.
-- `status`: `msg` (motivul la `fault`/`estop`), `vin` (V), `temp` (°C, dacă există sonda).
-- `info`: `proto` (=1). `getConfig` → `ack` cu `cfg` + `info`. `setConfig`, `setZero`, `calibrate` → `ack` + `info`.
-- `cfg`: `staSsid`, `staPass`, `apPass` (citite înapoi mascat `********`; trimiterea măștii nu le schimbă),
-  `tempComp`, `tempCal`, `stallGuard`, `stallThreshold`.
-- Schimbarea `microsteps` scalează automat `stepsPerMm` (dacă nu e trimis explicit) și cere o nouă
-  referențiere (la fel `invertDir`, `homingDir`).
-- `move` în timpul mișcării → `BUSY` (nu există re-țintire); `jog` nu cere confirmare; înainte de homing
-  jog-ul e permis la max. 20 mm/s, fără limite software; `stop` anulează și mișcarea în așteptare.
-- Evenimente – `data`: `arrived/homed {pos}`, `limit {sw:"far"|"home", pos}`, `estop {src:"hw"|"sw"}`,
-  `stall {src, pos}`, `followingError {err}`, `confirmPressed {pending}`.
+Conformitatea cu simulatorul aplicației este verificată automat: `make -C test_native protocol_host` construiește
+`test_native/build/protocol_host`, o „placă virtuală” care rulează `PositionController` + `Protocol` + `Config` +
+`License` peste simulatorul fizic din teste (ceas virtual 1 ms), citește comenzi JSON pe stdin (plus directive
+`_advance`, `_wait`, `_input`, `_disconnect`, `_trace`, `_snapshot`, `_boot`) și scrie fiecare mesaj trimis pe stdout.
+`app/src/device/conformance.test.ts` (rulat de `npx vitest run` în `app/`) trece aceleași scenarii prin acest binar
+și prin simulatorul TypeScript și compară rezultatele.
 
 ## LED-uri și sunete
 

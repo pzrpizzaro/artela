@@ -11,7 +11,11 @@ const send = (m: Record<string, unknown>): AckMsg => {
   return out.filter((x): x is AckMsg => x.t === 'ack' && x.id === myId).pop()!;
 };
 const events = () => out.filter((x): x is EventMsg => x.t === 'event').map((e) => e.ev);
-const lastStatus = () => out.filter((x): x is StatusMsg => x.t === 'status').pop()!;
+// like the board, a fresh status goes out on the next 1 ms cycle
+const lastStatus = () => {
+  sim.tick(1);
+  return out.filter((x): x is StatusMsg => x.t === 'status').pop()!;
+};
 const runUntil = (pred: () => boolean, maxMs = 60000) => {
   for (let t = 0; t < maxMs; t += 10) {
     sim.tick(10);
@@ -113,7 +117,8 @@ describe('simulator state machine', () => {
     expect(send({ t: 'move', pos: -1 })).toMatchObject({ ok: false, err: 'OUT_OF_RANGE' });
     expect(send({ t: 'move' })).toMatchObject({ ok: false, err: 'BAD_REQUEST' });
     expect(send({ t: 'nope' })).toMatchObject({ ok: false, err: 'BAD_REQUEST' });
-    expect(send({ t: 'setConfig', cfg: { foo: 1 } })).toMatchObject({ ok: false, err: 'BAD_REQUEST' });
+    // unknown keys are ignored (forward compatibility), wrong types are refused
+    expect(send({ t: 'setConfig', cfg: { foo: 1 } })).toMatchObject({ ok: true });
     expect(send({ t: 'setConfig', cfg: { maxSpeed: 'x' } })).toMatchObject({ ok: false, err: 'BAD_REQUEST' });
   });
   it('BUSY while moving', () => {
@@ -155,17 +160,21 @@ describe('simulator state machine', () => {
     send({ t: 'jogStart', dir: 1, speed: 50 });
     runUntil(() => sim.state === 'idle', 2000);
     expect(sim.pos - p).toBeLessThan(40);
-    expect(sim.log.join()).toMatch(/Watchdog/);
+    expect(sim.log.join()).toMatch(/watchdog/i);
   });
-  it('relative jog clamps to soft limits', () => {
+  it('relative jog clamps to soft limits (no motion possible => OUT_OF_RANGE)', () => {
     home();
-    send({ t: 'jog', dist: -50 });
-    expect(events()).toContain('limit');
-    runUntil(() => sim.state === 'idle');
-    expect(sim.pos).toBeCloseTo(0);
-    send({ t: 'jog', dist: 10.5 });
+    expect(send({ t: 'jog', dist: -50 })).toMatchObject({ ok: false, err: 'OUT_OF_RANGE' });
+    expect(send({ t: 'jog', dist: 10.5 }).ok).toBe(true);
+    expect(sim.state).toBe('jogging');
     runUntil(() => sim.state === 'idle');
     expect(sim.pos).toBeCloseTo(10.5, 3);
+    expect(send({ t: 'jog', dist: -50 }).ok).toBe(true);
+    runUntil(() => sim.state === 'idle');
+    expect(sim.pos).toBeCloseTo(0, 3);
+    // soft limits are not a hardware limit: no 'limit' event
+    expect(events()).not.toContain('limit');
+    expect(send({ t: 'jog', dist: 0 })).toMatchObject({ ok: false, err: 'BAD_REQUEST' });
   });
   it('E-STOP: blocks commands, needs release + reset, loses homing if moving', () => {
     home();
@@ -181,13 +190,34 @@ describe('simulator state machine', () => {
     expect(send({ t: 'estopReset' }).ok).toBe(true);
     expect(sim.state).toBe('needsHoming');
   });
-  it('E-STOP while idle keeps the reference', () => {
+  it('software E-STOP while idle keeps the reference', () => {
     home();
-    sim.setEstop(true);
-    sim.setEstop(false);
+    expect(send({ t: 'estop' }).ok).toBe(true);
+    expect(sim.state).toBe('estop');
+    expect(out.filter((m): m is EventMsg => m.t === 'event' && m.ev === 'estop').pop()?.data).toEqual({ src: 'sw' });
+    expect(lastStatus().msg).toBeTruthy();
+    expect(sim.homed).toBe(true);
     send({ t: 'estopReset' });
     expect(sim.state).toBe('idle');
     expect(sim.homed).toBe(true);
+  });
+  it('hardware E-STOP always drops the reference, even when idle', () => {
+    home();
+    sim.setEstop(true);
+    expect(sim.homed).toBe(false);
+    expect(out.filter((m): m is EventMsg => m.t === 'event' && m.ev === 'estop').pop()?.data).toEqual({ src: 'hw' });
+    sim.setEstop(false);
+    send({ t: 'estopReset' });
+    expect(sim.state).toBe('needsHoming');
+    // hardware button pressed while a software E-STOP is latched: reference dropped too
+    home();
+    send({ t: 'estop' });
+    expect(sim.homed).toBe(true);
+    sim.setEstop(true);
+    expect(sim.homed).toBe(false);
+    sim.setEstop(false);
+    send({ t: 'estopReset' });
+    expect(sim.state).toBe('needsHoming');
   });
   it('interlock refuses motion when enabled and blade running', () => {
     home();
@@ -239,18 +269,27 @@ describe('simulator state machine', () => {
     const a = send({ t: 'getConfig' });
     expect(a.cfg?.stepsPerMm).toBe(80);
   });
-  it('encoder fields when enabled', () => {
+  it('encoder fields when enabled (Pro only)', () => {
     home();
-    send({ t: 'setConfig', cfg: { useEncoder: true } });
+    expect(send({ t: 'setConfig', cfg: { useEncoder: true } })).toMatchObject({ ok: false, err: 'NOT_PRO' });
+    sim.pro = true;
+    expect(send({ t: 'setConfig', cfg: { useEncoder: true } }).ok).toBe(true);
     const s = lastStatus();
     expect(s.encPos).toBeDefined();
     expect(typeof s.err).toBe('number');
   });
-  it('fault injection requires reset and rehoming', () => {
+  it('fault while idle keeps the reference; fault in motion requires rehoming', () => {
     home();
     sim.injectFault('stall');
     expect(sim.state).toBe('fault');
+    expect(lastStatus().msg).toMatch(/FAULT/);
     expect(send({ t: 'move', pos: 10 })).toMatchObject({ ok: false, err: 'FAULT' });
+    send({ t: 'estopReset' });
+    expect(sim.state).toBe('idle');
+    send({ t: 'setConfig', cfg: { requireConfirm: false } });
+    send({ t: 'move', pos: 800 });
+    sim.tick(200);
+    sim.injectFault('stall');
     send({ t: 'estopReset' });
     expect(sim.state).toBe('needsHoming');
   });

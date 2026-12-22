@@ -7,7 +7,7 @@ import { useSettings } from '../store/settings';
 import { Btn, Empty, Modal } from '../ui/kit';
 import { Icon } from '../ui/Icon';
 import { navigate } from '../ui/router';
-import { DeviceBanner, StopButton } from '../ui/deviceUi';
+import { DeviceBanner, SoftEstopButton, StopButton } from '../ui/deviceUi';
 import { projectProgress } from './Projects';
 import { beep } from '../ui/sound';
 import { DEFAULT_CONFIG } from '../device/protocol';
@@ -192,7 +192,10 @@ function ExecRun({ projectId }: { projectId: string }) {
                 {t('exec.markCut')} ({step.done + 1}/{step.quantity})
               </Btn>
             ) : moving ? (
-              <StopButton big />
+              <>
+                <StopButton big />
+                <SoftEstopButton big />
+              </>
             ) : (
               <Btn kind="primary" size="xl" icon="target" disabled={!ready || phase === 'sending' || outOfRange} onClick={() => ex.move()} label={t('exec.move')}>
                 {t('exec.move')} → {f.len(step.position, 1)}

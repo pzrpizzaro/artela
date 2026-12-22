@@ -33,7 +33,7 @@ TEST_CASE("config: valorile implicite din PROTOCOL.md") {
   CHECK(c.motorCurrent == 900);
   CHECK(c.microsteps == 16);
   CHECK(c.useEncoder == false);
-  CHECK(c.encoderMmPerCount == doctest::Approx(0.005));
+  CHECK(c.encoderMmPerCount == doctest::Approx(0.001953125));
   CHECK(c.maxFollowingError == doctest::Approx(0.3));
   CHECK(c.requireConfirm == true);
   CHECK(c.interlockEnabled == false);

@@ -8,6 +8,7 @@ import { navigate } from '../ui/router';
 import { usePro } from '../ui/deviceUi';
 import { SORTS } from './Project';
 import { KerfDiagram } from '../ui/KerfDiagram';
+import { swSupported, usePwa } from '../ui/pwa';
 
 export function SettingsScreen() {
   const t = useT();
@@ -15,6 +16,7 @@ export function SettingsScreen() {
   const set = s.set;
   const pro = usePro();
   const blades = useData((d) => d.blades);
+  const pwa = usePwa();
 
   const uploadLogo = async () => {
     const file = await pickFile('image/*');
@@ -134,7 +136,13 @@ export function SettingsScreen() {
             <Btn icon="chart" onClick={() => navigate('/stats')}>
               {t('nav.stats')}
             </Btn>
+            {pwa.canInstall && !pwa.installed && (
+              <Btn icon="download" kind="primary" onClick={() => void pwa.install()} title={t('settings.installHint')}>
+                {t('settings.install')}
+              </Btn>
+            )}
           </div>
+          {!pwa.installed && !swSupported() && typeof location !== 'undefined' && location.protocol === 'http:' && <p className="muted small">{t('settings.installUnavailable')}</p>}
           <div className="about">
             <b>Opritor Digital</b> · v1.0.0 · <span className="muted">{t('settings.about')}</span>
           </div>

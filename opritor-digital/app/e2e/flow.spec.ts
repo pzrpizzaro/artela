@@ -83,3 +83,68 @@ test('english toggle switches the UI language', async ({ page }) => {
   await page.getByRole('link', { name: 'Projects' }).click();
   await expect(page.getByRole('heading', { name: 'Projects', exact: true })).toBeVisible();
 });
+
+test('phone: every part row shows its edit and delete actions inside the screen', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.goto('/?demo#/projects');
+  await page.getByRole('button', { name: 'Încarcă exemplu' }).click();
+  await expect(page.getByRole('heading', { name: 'Corp bucătărie 60' })).toBeVisible();
+  const deletes = page.getByRole('button', { name: /^Șterge / });
+  const n = await deletes.count();
+  expect(n).toBeGreaterThan(3);
+  for (let i = 0; i < n; i++) {
+    const del = await deletes.nth(i).boundingBox();
+    const edit = await page.locator('.parts-table .c-act').nth(i).getByRole('button').first().boundingBox();
+    expect(del && del.x >= 0 && del.x + del.width <= 390).toBe(true);
+    expect(edit && edit.x + edit.width <= 390).toBe(true);
+  }
+  // no horizontal scrolling of the list
+  const wrap = await page.locator('.table-wrap').first().evaluate((e) => e.scrollWidth - e.clientWidth);
+  expect(wrap).toBeLessThanOrEqual(1);
+  await ctx.close();
+});
+
+test('plain http (no secure context): no service worker, no install button, no console errors', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (e) => problems.push(e.message));
+  page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && problems.push(m.text()));
+  await page.addInitScript(() => {
+    // what a browser exposes on http://192.168.4.1
+    Object.defineProperty(window, 'isSecureContext', { value: false });
+    Object.defineProperty(Navigator.prototype, 'serviceWorker', { get: () => undefined, configurable: true });
+  });
+  await page.goto('/?demo#/settings');
+  await expect(page.getByRole('heading', { name: 'Setări' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Instalează aplicația' })).toHaveCount(0);
+  await expect(page.getByText(/Instalarea offline necesită HTTPS/)).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(problems).toEqual([]);
+});
+
+test('software E-STOP (hold) is separate from STOP; reason shown; safety log readable', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/?demo#/device');
+  await expect(page.locator('.state-chip')).toHaveText('Necesită referențiere');
+  await page.getByRole('button', { name: 'Referențiere', exact: true }).first().click();
+  await expect(page.locator('.state-chip')).toHaveText('Pregătit', { timeout: 20_000 });
+  // a tap is not enough
+  const soft = page.getByTestId('soft-estop');
+  await soft.click();
+  await page.waitForTimeout(800);
+  await expect(page.locator('.state-chip')).toHaveText('Pregătit');
+  // press and hold
+  const box = (await soft.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(900);
+  await page.mouse.up();
+  await expect(page.locator('.state-chip')).toHaveText('E-STOP');
+  await expect(page.getByTestId('device-reason')).toHaveText('E-STOP software');
+  await page.getByRole('button', { name: 'Citește jurnalul' }).click();
+  await expect(page.getByTestId('safety-log')).toContainText('estop');
+  await page.getByRole('button', { name: 'Resetează' }).first().click();
+  await expect(page.locator('.state-chip')).toHaveText('Pregătit'); // software E-STOP while idle keeps the reference
+  expect(errors).toEqual([]);
+});

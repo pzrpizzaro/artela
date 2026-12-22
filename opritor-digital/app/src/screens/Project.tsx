@@ -148,7 +148,9 @@ function PartsTab({ p }: { p: Project }) {
                   <th className="r">{t('part.qty')}</th>
                   <th className="hide-sm">{t('part.info')}</th>
                   <th className="r hide-sm">{t('part.done')}</th>
-                  <th />
+                  <th>
+                    <span className="sr-only">{t('project.actions')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -157,8 +159,8 @@ function PartsTab({ p }: { p: Project }) {
                   const complete = s.done >= s.quantity;
                   return (
                     <tr key={s.partId} className={complete ? 'complete' : ''}>
-                      <td className="muted tnum">{i + 1}</td>
-                      <td>
+                      <td className="muted tnum c-idx">{i + 1}</td>
+                      <td className="c-name">
                         <button className="link-btn" onClick={() => setEditing(part)} aria-label={`${t('common.edit')} ${part.name}`}>
                           {part.name}
                         </button>
@@ -170,8 +172,14 @@ function PartsTab({ p }: { p: Project }) {
                       </td>
                       <td className="r tnum hide-sm">{f.len(part.length, 2)}</td>
                       <td className="r tnum hide-sm">{f.len(s.cut, 2)}</td>
-                      <td className="r tnum strong">{f.len(s.position, 2)}</td>
-                      <td className="r tnum">× {part.quantity}</td>
+                      <td className="r tnum strong c-pos">{f.len(s.position, 2)}</td>
+                      <td className="r tnum c-qty">
+                        × {part.quantity}
+                        <span className="show-sm muted small">
+                          {' '}
+                          · {s.done}/{s.quantity}
+                        </span>
+                      </td>
                       <td className="hide-sm">
                         <div className="badges">
                           {part.width ? <span className="badge">{t('part.w')} {f.num(part.width)}</span> : null}
@@ -195,7 +203,7 @@ function PartsTab({ p }: { p: Project }) {
                           {s.done}/{s.quantity}
                         </span>
                       </td>
-                      <td className="r nowrap">
+                      <td className="r nowrap c-act">
                         <button className="icon-btn" onClick={() => setEditing(part)} aria-label={`${t('common.edit')} ${part.name}`}>
                           <Icon name="edit" size={18} />
                         </button>

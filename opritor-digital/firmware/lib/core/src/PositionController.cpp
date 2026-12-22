@@ -140,8 +140,11 @@ void PositionController::enterEStop(bool hardware) {
   hasTarget_ = false;
   stopping_ = false;
   homePhase_ = HomePhase::None;
-  // E-STOP in miscare => referinta pierduta; in repaus referinta se pastreaza
-  if (wasMoving) homed_ = false;
+  // E-STOP hardware: releul taie alimentarea motorului (VM + EN) => pozitia in
+  // micropasi se poate deplasa la disparitia curentului: referinta se pierde MEREU,
+  // chiar si in repaus. E-STOP software (driverul ramane alimentat): referinta se
+  // pastreaza doar daca nu era nimic in miscare.
+  if (wasMoving || hardware) homed_ = false;
   emit(EventType::EStop, 0, hardware ? "hw" : "sw");
   log(LogLevel::Warn, hardware ? "E-STOP hardware activ" : "E-STOP software");
   setState(State::EStop);
@@ -156,6 +159,13 @@ void PositionController::update() {
   if (inputs_.estop && state_ != State::EStop) {
     enterEStop(true);
     return;
+  }
+  // butonul hardware apasat peste un E-STOP software deja activ: releul taie
+  // alimentarea motorului => referinta se pierde si aici
+  if (inputs_.estop && !prevInputs_.estop && state_ == State::EStop) {
+    homed_ = false;
+    emit(EventType::EStop, 0, "hw");
+    log(LogLevel::Warn, "E-STOP hardware activ");
   }
   if (state_ == State::EStop || state_ == State::Boot) return;
 

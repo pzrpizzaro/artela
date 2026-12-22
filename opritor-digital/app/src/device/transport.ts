@@ -71,6 +71,8 @@ export class SimTransport implements Transport {
   private opened = false;
   open(h: TransportHandlers) {
     this.opened = true;
+    // like a new WebSocket: unauthenticated until hello; the device sends nothing by itself
+    this.sim.clientConnected();
     this.unsub = this.sim.onMessage((m) => {
       // deliver asynchronously like a network would, with a JSON round-trip
       const copy = JSON.parse(JSON.stringify(m)) as DeviceMsg;
@@ -90,6 +92,7 @@ export class SimTransport implements Transport {
     queueMicrotask(() => this.sim.receive(raw));
   }
   close() {
+    if (this.opened) this.sim.clientDisconnected();
     this.opened = false;
     if (this.timer) clearInterval(this.timer);
     this.timer = null;

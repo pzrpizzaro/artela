@@ -110,4 +110,37 @@ describe('DeviceClient', () => {
     await vi.waitFor(() => expect(acks).toContainEqual(expect.objectContaining({ ok: false, err: 'AUTH' })));
     bad.disconnect();
   });
+  it('opens with hello, reads the safety log and checks info.proto', async () => {
+    const c = new DeviceClient();
+    const t = new SimTransport({ bootMs: 0, token: 'atelier42' });
+    const sent: string[] = [];
+    const orig = t.send.bind(t);
+    t.send = (m) => {
+      sent.push(m.t);
+      orig(m);
+    };
+    const statuses: unknown[] = [];
+    c.on('status', (s) => statuses.push(s));
+    c.connect(() => t, 'atelier42');
+    await vi.waitFor(() => expect(c.info).not.toBeNull());
+    expect(sent[0]).toBe('hello');
+    expect(c.protoMismatch).toBe(false);
+    await vi.waitFor(() => expect(statuses.length).toBeGreaterThan(0));
+    await c.command({ t: 'estop' });
+    const log = await c.getSafetyLog();
+    expect(log.some((l) => /estop/.test(l))).toBe(true);
+    c.disconnect();
+  });
+  it('an unauthenticated client gets no broadcasts', async () => {
+    const c = new DeviceClient();
+    const t = new SimTransport({ bootMs: 0, token: 'atelier42' });
+    const got: string[] = [];
+    c.on('status', () => got.push('status'));
+    c.on('event', () => got.push('event'));
+    c.connect(() => t);
+    await vi.waitFor(() => expect(c.connState).toBe('connected'));
+    await new Promise((r) => setTimeout(r, 300));
+    expect(got).toEqual([]);
+    c.disconnect();
+  });
 });

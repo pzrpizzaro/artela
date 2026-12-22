@@ -28,7 +28,7 @@ struct Config {
   uint16_t motorCurrent = 900;  // mA RMS
   uint16_t microsteps = 16;
   bool useEncoder = false;
-  float encoderMmPerCount = 0.005f;  // negativ = sens encoder inversat
+  float encoderMmPerCount = 0.001953125f;  // AS5311 (2 mm/1024); negativ = sens encoder inversat
   float maxFollowingError = 0.3f;
   bool requireConfirm = true;
   bool interlockEnabled = false;

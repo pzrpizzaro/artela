@@ -10,6 +10,10 @@ import { useData } from '../store/data';
 import { useSettings } from '../store/settings';
 import { useExec } from '../store/exec';
 import { resetDb } from '../store/db';
+import { ConfigScreen } from './Config';
+import { useDevice } from '../store/device';
+import { DeviceBanner, SoftEstopButton } from '../ui/deviceUi';
+import { DEFAULT_CONFIG, type StatusMsg } from '../device/protocol';
 
 beforeEach(async () => {
   await resetDb();
@@ -109,12 +113,71 @@ describe('Device & settings screens', () => {
     render(<DeviceScreen />);
     fireEvent.click(screen.getByRole('radio', { name: /Opritor real/ }));
     expect(screen.getByLabelText('Adresă IP / gazdă')).toBeInTheDocument();
-    expect(screen.getByLabelText('Token de asociere')).toBeInTheDocument();
+    expect(screen.getByLabelText('Token de asociere (parola dispozitivului)')).toBeInTheDocument();
+    // the token flow is explained: device password = token, nothing is sent before hello
+    expect(screen.getByTestId('auth-help')).toHaveTextContent(/hello/);
   });
   it('switches language to English', () => {
     render(<SettingsScreen />);
     fireEvent.click(screen.getByRole('radio', { name: 'English' }));
     expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
     useSettings.setState({ lang: 'ro' });
+  });
+});
+
+describe('device diagnostics UI (PROTOCOL v1)', () => {
+  const status = (p: Partial<StatusMsg>): StatusMsg => ({ t: 'status', state: 'idle', pos: 500, target: null, homed: true, interlock: false, confirmRequired: false, ...p });
+  beforeEach(() => {
+    useDevice.setState({ conn: 'connected', mode: 'device', status: status({}), info: null, cfg: DEFAULT_CONFIG, safetyLog: null, lastEstopSrc: null, authError: false });
+  });
+  it('shows the fault reason from status.msg (banner + device screen)', () => {
+    useDevice.setState({ status: status({ state: 'fault', msg: 'FAULT: limita hardware atinsa' }) });
+    render(<DeviceBanner />);
+    expect(screen.getByTestId('fault-reason')).toHaveTextContent('limita hardware atinsa');
+  });
+  it('explains that a hardware E-STOP dropped the reference', () => {
+    useDevice.setState({ status: status({ state: 'estop', homed: false, msg: 'E-STOP hardware activ' }), lastEstopSrc: 'hw' });
+    render(<DeviceBanner />);
+    expect(screen.getByRole('alert')).toHaveTextContent(/referința s-a pierdut/);
+  });
+  it('warns when info.proto is not 1', () => {
+    useDevice.setState({ info: { t: 'info', fw: '2.0', hw: 'B', chipId: 'X', pro: false, proto: 2, cfg: DEFAULT_CONFIG } });
+    render(<DeviceScreen />);
+    expect(screen.getByTestId('proto-warning')).toHaveTextContent('(2)');
+  });
+  it('no protocol warning for proto 1', () => {
+    useDevice.setState({ info: { t: 'info', fw: '1.0', hw: 'A', chipId: 'X', pro: false, proto: 1, cfg: DEFAULT_CONFIG } });
+    render(<DeviceScreen />);
+    expect(screen.queryByTestId('proto-warning')).toBeNull();
+  });
+  it('lists the safety log (getLog → safetyLog)', () => {
+    useDevice.setState({ safetyLog: ['#1 3s event estop hw', '#1 9s reset din estop'] });
+    render(<DeviceScreen />);
+    const list = screen.getByTestId('safety-log');
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(list.firstElementChild).toHaveTextContent('reset din estop'); // newest first
+  });
+  it('software E-STOP needs a press-and-hold and sends estop (not stop)', async () => {
+    vi.useFakeTimers();
+    const cmd = vi.fn(async () => ({ t: 'ack' as const, id: 1, ok: true }));
+    useDevice.setState({ cmd });
+    render(<SoftEstopButton />);
+    const b = screen.getByTestId('soft-estop');
+    fireEvent.pointerDown(b);
+    fireEvent.pointerUp(b); // a tap does nothing
+    act(() => void vi.advanceTimersByTime(1000));
+    expect(cmd).not.toHaveBeenCalled();
+    fireEvent.pointerDown(b);
+    act(() => void vi.advanceTimersByTime(700));
+    expect(cmd).toHaveBeenCalledWith({ t: 'estop' });
+    vi.useRealTimers();
+  });
+  it('config offers encoder presets (AS5311 / 5 µm DRO)', () => {
+    render(<ConfigScreen />);
+    const sel = screen.getByLabelText('Tip encoder') as HTMLSelectElement;
+    expect(sel.value).toBe('as5311');
+    fireEvent.change(sel, { target: { value: 'dro5um' } });
+    expect(screen.getByLabelText('mm / impuls encoder')).toHaveValue('0.005');
+    expect(screen.getByText(/AS5311/, { selector: 'option' })).toBeInTheDocument();
   });
 });

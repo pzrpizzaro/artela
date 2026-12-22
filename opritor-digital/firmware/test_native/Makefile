@@ -19,8 +19,8 @@ CORE_OBJ  := $(patsubst $(CORE)/%.cpp,$(BUILD)/core/%.o,$(CORE_SRC))
 TEST_OBJ  := $(patsubst $(TESTS)/%.cpp,$(BUILD)/tests/%.o,$(TEST_SRC))
 VECTORS   := $(BUILD)/keygen_vectors.h
 
-.PHONY: all test clean
-all: test
+.PHONY: all test clean protocol_host
+all: test protocol_host
 
 $(BUILD)/core/%.o: $(CORE)/%.cpp $(wildcard $(CORE)/*.h)
 	@mkdir -p $(dir $@)
@@ -36,6 +36,16 @@ $(VECTORS): $(ROOT)/tools/gen_keygen_vectors.py $(ROOT)/tools/keygen.py
 	python3 $(ROOT)/tools/gen_keygen_vectors.py > $@
 
 $(BUILD)/run_tests: $(CORE_OBJ) $(TEST_OBJ)
+	$(CXX) $^ -o $@
+
+# Placa virtuala pentru testele de conformitate app <-> firmware
+# (app/src/device/conformance.test.ts): JSON pe stdin/stdout, ceas virtual.
+HOST_BIN := $(BUILD)/protocol_host
+protocol_host: $(HOST_BIN)
+$(BUILD)/host/protocol_host.o: protocol_host.cpp $(wildcard $(CORE)/*.h) $(wildcard $(ROOT)/test/support/*.h)
+	@mkdir -p $(dir $@)
+	$(CXX) $(TESTFLAGS) -isystem vendor -c $< -o $@
+$(HOST_BIN): $(CORE_OBJ) $(BUILD)/host/protocol_host.o
 	$(CXX) $^ -o $@
 
 test: $(BUILD)/run_tests

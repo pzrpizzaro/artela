@@ -2991,3 +2991,171 @@ body {
 .fav-btn {
   align-items: center;
 }
+
+/* ---------- software E-STOP (hold to engage) ---------- */
+.estop-soft-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px;
+  border: 2px solid var(--bad);
+  border-radius: 10px;
+  background: repeating-linear-gradient(-45deg, rgba(255, 196, 0, 0.18) 0 8px, transparent 8px 16px), var(--surface, #1b1f24);
+  color: var(--bad);
+  font: inherit;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.estop-soft-btn .lbl {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.05;
+  text-align: left;
+}
+.estop-soft-btn .lbl small {
+  font-size: 10px;
+  font-weight: 600;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+.estop-soft-btn svg {
+  position: relative;
+}
+.estop-soft-btn .fill {
+  position: absolute;
+  inset: 0;
+  background: var(--bad);
+  opacity: 0.35;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.estop-soft-btn.holding .fill {
+  animation: estop-fill linear forwards;
+}
+@keyframes estop-fill {
+  to {
+    transform: scaleX(1);
+  }
+}
+.estop-soft-btn.big {
+  height: 72px;
+  min-width: 150px;
+  padding: 0 18px;
+  font-size: 17px;
+  border-radius: 16px;
+}
+.estop-soft-btn:focus-visible {
+  outline: 3px solid var(--bad);
+  outline-offset: 2px;
+}
+.estop-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.estop-row .muted {
+  flex: 1 1 200px;
+}
+.banner .banner-sub {
+  display: block;
+  font-size: 0.88em;
+  font-weight: 500;
+  opacity: 0.9;
+  margin-top: 2px;
+}
+.auth-help {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.safety-log {
+  max-height: 260px;
+}
+.bad-text {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- parts table → cards on phones (all actions always visible) ---------- */
+@media (max-width: 640px) {
+  .parts-table thead {
+    display: none;
+  }
+  .parts-table,
+  .parts-table tbody {
+    display: block;
+    width: 100%;
+  }
+  .parts-table tr {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'idx name pos'
+      'idx qty act';
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 2px;
+    padding: 10px 10px 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .parts-table tr:last-child {
+    border-bottom: 0;
+  }
+  .parts-table td,
+  .parts-table tr:last-child td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+  .parts-table tr:hover td {
+    background: transparent;
+  }
+  .parts-table td.c-idx {
+    grid-area: idx;
+    align-self: start;
+    padding-top: 3px;
+  }
+  .parts-table td.c-name {
+    grid-area: name;
+    overflow-wrap: anywhere;
+  }
+  .parts-table td.c-pos {
+    grid-area: pos;
+    font-size: 20px;
+  }
+  .parts-table td.c-qty {
+    grid-area: qty;
+    text-align: left;
+  }
+  .parts-table td.c-qty .show-sm {
+    display: inline;
+  }
+  .parts-table td.c-act {
+    grid-area: act;
+    display: flex;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+}

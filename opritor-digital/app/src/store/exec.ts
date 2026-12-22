@@ -88,7 +88,8 @@ export const useExec = create<ExecState>((set, get) => {
       const pos = (e.data as { pos?: number } | undefined)?.pos;
       if (pos === undefined || near(pos, st.target)) set({ phase: 'arrived', arrivedAt: Date.now() });
     }
-    if (e.ev === 'confirmPressed' && st.phase === 'awaitConfirm') set({ phase: 'moving' });
+    // confirmPressed {pending:false} = button pressed with nothing to confirm
+    if (e.ev === 'confirmPressed' && e.data?.pending !== false && st.phase === 'awaitConfirm') set({ phase: 'moving' });
     if ((e.ev === 'estop' || e.ev === 'limit' || e.ev === 'stall' || e.ev === 'followingError') && st.phase !== 'ready') set({ phase: 'error' });
   });
 

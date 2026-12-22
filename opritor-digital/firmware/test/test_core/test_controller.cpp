@@ -260,7 +260,7 @@ TEST_CASE("E-STOP hardware: latch si reguli de reset") {
   REQUIRE(m.homeAndWait());
 }
 
-TEST_CASE("E-STOP in repaus pastreaza referinta; in miscare o pierde") {
+TEST_CASE("E-STOP software in repaus pastreaza referinta; in miscare o pierde; hardware o pierde mereu") {
   SimMachine m;
   m.boot();
   REQUIRE(m.homeAndWait());
@@ -273,15 +273,34 @@ TEST_CASE("E-STOP in repaus pastreaza referinta; in miscare o pierde") {
   CHECK(m.ctl.estopReset() == ErrorCode::OK);
   CHECK(m.ctl.state() == State::Idle);  // repaus: referinta pastrata
   CHECK(m.ctl.homed());
-  // E-STOP hardware in repaus: la fel
+  // E-STOP hardware in repaus: releul taie alimentarea motorului => referinta
+  // se pierde MEREU (pozitia in micropasi se poate deplasa)
   m.estopBtn = true;
   m.tick(5);
   CHECK(m.ctl.state() == State::EStop);
-  CHECK(m.ctl.homed());
+  CHECK_FALSE(m.ctl.homed());
+  CHECK(std::string(m.rec.last(EventType::EStop)->detail) == "hw");
   m.estopBtn = false;
   m.tick(5);
   CHECK(m.ctl.estopReset() == ErrorCode::OK);
-  CHECK(m.ctl.state() == State::Idle);
+  CHECK(m.ctl.state() == State::NeedsHoming);
+  CHECK(m.ctl.moveTo(500) == ErrorCode::NOT_HOMED);
+  // butonul hardware apasat peste un E-STOP software deja activ: tot pierdere
+  REQUIRE(m.homeAndWait());
+  CHECK(m.ctl.softEStop() == ErrorCode::OK);
+  CHECK(m.ctl.homed());
+  const int nEstop = m.rec.count(EventType::EStop);
+  m.estopBtn = true;
+  m.tick(5);
+  CHECK(m.ctl.state() == State::EStop);
+  CHECK_FALSE(m.ctl.homed());
+  CHECK(m.rec.count(EventType::EStop) == nEstop + 1);
+  CHECK(std::string(m.rec.last(EventType::EStop)->detail) == "hw");
+  m.estopBtn = false;
+  m.tick(5);
+  CHECK(m.ctl.estopReset() == ErrorCode::OK);
+  CHECK(m.ctl.state() == State::NeedsHoming);
+  REQUIRE(m.homeAndWait());
   // in miscare: referinta pierduta
   REQUIRE(m.ctl.moveTo(900) == ErrorCode::OK);
   m.tick(200);
@@ -468,7 +487,7 @@ TEST_CASE("encoder: bucla inchisa corecteaza eroarea de scara la sosire") {
   m.trueStepsPerMm = 80.0 * 1.0002;  // eroare de scara 0.02% (0.2 mm la 1 m)
   m.cfg.useEncoder = true;
   m.cfg.maxFollowingError = 1.0f;
-  m.encMmPerCount = 0.005;
+  m.encMmPerCount = 0.001953125;  // AS5311 (implicit)
   m.boot();
   REQUIRE(m.homeAndWait());
   REQUIRE(m.ctl.moveTo(1500) == ErrorCode::OK);
