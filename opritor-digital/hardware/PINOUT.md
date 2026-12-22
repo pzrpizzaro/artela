@@ -68,6 +68,16 @@ Fișier pentru firmware: [`pinout.json`](pinout.json) (`{semnal: gpio}`) + [`pin
 13. GPIO39/40 sunt și JTAG (MTCK/MTDO): nu folosiți JTAG extern (depanarea se face prin USB-Serial-JTAG nativ, pe GPIO19/20). Nu mai există
     GPIO liber pe devkit; extensii viitoare (ex. senzor „braț rabatat”, monitorizare contact K1) se fac prin expandor I²C pe J12.
 14. La poziționare pentru tăiere, curentul de menținere `IHOLD` trebuie să fie ≥ 70 % din `IRUN` (rigiditatea opritorului — vezi `CALCULE.md` §3).
+15. **Varianta hardware „kit DIY din module”** (fără PCB, vezi [`CABLARE-MODULE.md`](CABLARE-MODULE.md)) — aceiași pini, dar firmware-ul are nevoie
+    de o opțiune de configurare/compilare (ex. `hwVariant = DIY` / `-DHW_VARIANT_DIY`):
+    - **`EN` activ LOW** (GPIO6 legat direct la EN al TMC2209): LOW = driver pornit, HIGH = oprit. Rezistența de 10 kΩ spre 3V3 de pe placa-adaptor
+      ține driverul oprit în boot/reset. E-STOP-ul taie doar VM (K1), nu și EN.
+    - **`VIN_SENSE`** măsoară VM **după** contactul K1 (divizor 100k/10k pe placa-adaptor): cu E-STOP apăsat citește ≈ 0 V — nu ridicați fault de
+      subtensiune în `estop`; VM prezent cu E-STOP apăsat = contact K1 lipit ⇒ `fault`.
+    - **Buzzer activ 5 V** prin modul MOSFET: HIGH = sună (ton fix), fără LEDC/melodii.
+    - **RS485 cu modul cu direcție automată**: GPIO13 (DE) nu este legat; modul `UART_MODE_RS485_HALF_DUPLEX` cu RTS = 13 poate rămâne (inofensiv).
+    - Senzor HOME **PNP** (intrări optocuplor cu comun la 0 V); nivelurile la GPIO pentru HOME/LIMIT/ESTOP_SENSE/CONFIRM sunt identice cu PCB-ul.
+    - `STATUS_LED` direct din GPIO47 (3,3 V) cu banda alimentată prin diodă (~4,7 V); `CONFIRM_LED` prin modul MOSFET D4184, HIGH = aprins (ca la PCB).
 
 ## Vedere fizică — headere ESP32-S3-DevKitC-1 (USB-uri în jos, componentele în sus)
 

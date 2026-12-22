@@ -22,13 +22,14 @@ G_BOX = "Carcase & documente"
 G_OPT = "Opțional"
 GROUPS = [G_EL, G_SF, G_HMI, G_MOT, G_MEC, G_CAB, G_BOX]
 GROUP_DESC = {
-    G_EL: "placa OD-CTRL: ESP32-S3-DevKitC, TMC2209, buck 5 V/3 A, protecții, 4 intrări optocuplate, RS485 (SP3485), PCB+PCBA; sursă 24 V",
+    G_EL: "ESP32-S3-DevKitC, TMC2209, sursă 24 V; kit DIY: module pe șină DIN (placă borne, PA1, buck, 4× optocuplor, 2× MOSFET, RS485, cleme); "
+          "produs: placa OD-CTRL (PCB: de proiectat (KiCad) — etapa următoare)",
     G_SF: "E-STOP + releu K1, buton CONFIRM iluminat, senzor HOME M12, limitator capăt, LED-uri stare",
     G_HMI: "Waveshare ESP32-S3-Touch-LCD-4.3 (4,3\" 800×480 tactil), carcasă, braț articulat, alimentare 5 V",
     G_MOT: "NEMA 17 0,59 Nm, curea GT2 10 mm oțel, fulie + rolă 20T, plăci capăt, cleme curea",
     G_MEC: "profil V-slot 2060, sanie cu 4 roți V, flip-stop reversibil, capac praf, kit montaj universal (bride, picioare, tălpi, grindă)",
     G_CAB: "cablu motor ecranat + GX16, cablu senzori/pupitru, cablu HMI ecranat, fire interne, papuci, marcaje fire",
-    G_BOX: "cutie electronică IP54, cutie pupitru, consumabile, etichete, manual tipărit",
+    G_BOX: "cutie electronică (DIY: IP65 cu placă de montaj, produs: IP54), cutie pupitru, consumabile, etichete, manual tipărit",
 }
 
 STROKES = (1000, 1500, 2000, 3000)
@@ -44,9 +45,10 @@ def geom(stroke):
     return prof, segs, belt, belt_buy, legs
 
 
-def wire_rows():
-    """Fire individuale din lista-fire.csv (doar Tip = fir), grupate pe secțiune; se cumpără câte 0,5 m din fiecare culoare."""
-    path = os.path.join(HW, "lista-fire.csv")
+def wire_rows(fname="lista-fire.csv", var="P"):
+    """Fire individuale (doar Tip = fir), grupate pe secțiune; se cumpără câte 0,5 m din fiecare culoare.
+    P: lista-fire.csv (placa OD-CTRL, gen_cablare.py); D: lista-fire-module.csv (kit din module, gen_cablare_module.py)."""
+    path = os.path.join(HW, fname)
     if not os.path.exists(path):
         return []
     tot = {}
@@ -60,7 +62,7 @@ def wire_rows():
     for sec in sorted(tot, key=float):
         cols = tot[sec]
         desc = ", ".join(f"{c} ({' '.join(ids)})" for c, ids in sorted(cols.items()))
-        rows.append(("A", G_CAB, "—", f"Fir liţat {sec.replace('.', ',')} mm², 0,5 m din fiecare culoare: {desc}",
+        rows.append((var, G_CAB, "—", f"Fir liţat {sec.replace('.', ',')} mm², 0,5 m din fiecare culoare: {desc}",
                      f"{sec.replace('.', ',')} mm²", "—", "H05V-K / LiY", "Dedeman / Conexelectronic / TME", 0.5 * len(cols), price.get(sec, 1.5)))
     return rows
 
@@ -122,18 +124,38 @@ def rows(stroke=REF_STROKE):
         ("A", G_EL, "J5,J6,J10,J11", "Conector JST XH 3 poli (soclu + mufă + pini)", "2,5 mm", "THT", "B3B-XH-A + XHP-3", "TME / Optimus Digital", 4, 1.0),
         ("A", G_EL, "J9", "Conector JST XH 6 poli", "2,5 mm", "THT", "B6B-XH-A + XHP-6", "TME", 1, 1.5),
         ("A", G_EL, "—", "Barete mamă pentru devkit și driver", "2×22 + 2×8 (+1×2 DIAG)", "2,54 mm", "generic", "Optimus Digital", 1, 6),
-        ("A", G_EL, "PCB", "Placă PCB 2 straturi, 1,6 mm, 1 oz", "≈ 120×100 mm", "—", "JLCPCB / PCBWay (lot 5–10 buc.)", "online", 1, 20),
+        ("A", G_EL, "PCB", "Placă PCB OD-CTRL 2 straturi, 1,6 mm, 1 oz — PCB: de proiectat (KiCad) — etapa următoare", "≈ 120×100 mm", "—", "JLCPCB / PCBWay (lot 5–10 buc.)", "online", 1, 20),
         ("A", G_EL, "PCBA", "Asamblare SMD la fabricant + test (cost / placă la 50 buc.)", "—", "—", "JLCPCB PCBA", "online", 1, 48),
         ("A", G_EL, "PS1", "Sursă externă 24 V 2,5 A, SELV, CE, cablu IEC (se conectează doar în priză)", "60 W", "desktop", "Mean Well GST60A24-P1J", "TME", 1, 125),
+    ]
+    # componentele plăcii OD-CTRL intră doar în produsul asamblat; devkit-ul, driverul și sursa sunt comune
+    R = [(("P",) + r[1:]) if (r[0] == "A" and r[2] not in ("U4", "U3", "PS1")) else r for r in R]
+    R += [
+        # ---------------- kit DIY: module pe placă de montaj (CABLARE-MODULE.md) ----------------
+        ("D", G_EL, "BK1", "Placă de borne cu șurub pentru ESP32-S3-DevKitC-1 (44 pini, cu găuri de fixare)", "2,54 / 3,5 mm", "modul", "ESP32-S3 DevKitC terminal adapter", "AliExpress / Optimus Digital", 1, 25),
+        ("D", G_EL, "PA1", "Placă-adaptor driver (construită de client): cablaj de test 5×7 cm, 2 barete mamă 1×8, 5 borne KF301-3P + 3 KF301-2P 5 mm, 4 borne 3,5 mm", "—", "THT", "perfboard 5×7 + KF301", "Optimus Digital", 1, 18),
+        ("D", G_EL, "PA1-C", "Electrolitic VM pe PA1", "100 µF 50 V", "Ø8 mm", "EEU-FR1H101", "TME / Optimus Digital", 1, 1.5),
+        ("D", G_EL, "PA1-R", "Rezistoare PA1: 10 kΩ (EN pull-up, divizor), 1 kΩ (UART), 100 kΩ (DIAG, divizor) + 100 nF", "THT 0,25 W", "THT", "kit rezistoare", "Optimus Digital", 1, 3),
+        ("D", G_EL, "U1", "Modul buck LM2596 reglabil, reglat la 5,10 V", "3 A", "modul", "LM2596 DC-DC module", "Optimus Digital / Bitmi", 1, 12),
+        ("D", G_EL, "OPT1", "Modul optocuplor 4 canale PC817, intrare 24 V (3,6–30 V), ieșire 3,3 V", "4 canale", "modul", "PC817 4-ch optocoupler isolation board", "AliExpress / Bitmi", 1, 15),
+        ("D", G_EL, "Q1,Q2", "Modul MOSFET D4184 (AOD4184A), comandă 3,3 V (LED CONFIRM, buzzer)", "15 A", "modul", "D4184 MOSFET trigger module", "Optimus Digital / AliExpress", 2, 6),
+        ("D", G_EL, "RS1", "Modul TTL ↔ RS485 3,3 V cu direcție automată (VCC, TXD, RXD, GND / A+, B−)", "3,3 V", "modul", "XY-017 / „auto direction” RS485", "AliExpress / Optimus Digital", 1, 12),
+        ("D", G_EL, "BZ1", "Buzzer ACTIV 5 V (sună la tensiune continuă)", "5 V", "Ø12 mm", "buzzer activ 5 V", "Optimus Digital", 1, 3),
+        ("D", G_EL, "D1", "Diodă Schottky în firul +5 V al LED-urilor WS2812 (nivel logic 3,3 V)", "1N5819", "DO-41", "1N5819", "Optimus Digital", 1, 0.5),
+        ("D", G_EL, "X1", "Cleme DIN 2,5 mm² (21 buc.) + 2 capete + 4 punți pieptene + etichete grupe", "2,5 mm²", "DIN", "Phoenix UT 2,5 / Wago 2002 sau generic", "TME / Dedeman", 1, 65),
+        ("D", G_EL, "X3", "Conector WAGO 221-413 (distribuție 3,3 V)", "3 poli", "—", "WAGO 221-413", "Dedeman", 1, 3),
+        ("D", G_EL, "F1,F2", "Portsiguranță DIN 5×20 + siguranțe T 3,15 A (F1) și F 1 A (F2), câte 2 buc.", "5×20", "DIN", "generic DIN 5×20", "TME / Conexelectronic", 2, 14),
+        ("D", G_EL, "—", "Șină DIN 35 mm 30 cm + placă de montaj (Al 2 mm / FR4 / placaj 6 mm) 260×200 mm, distanțiere M3×10 (20 buc.)", "—", "—", "—", "Dedeman / TME", 1, 35),
+        ("D", G_CAB, "—", "Mufe Dupont mamă + carcase 1 pin (set 40 buc.) + clește sertizare (sau lipire directă)", "2,54 mm", "—", "Dupont kit", "Optimus Digital", 1, 25),
         # ---------------- siguranță, comenzi, senzori ----------------
-        ("D", G_SF, "K1", "Releu 24 V DC, 2 contacte (NO) + soclu", "8 A", "plug-in", "Finder 40.52.9.024.0000 + 95.85.3", "TME / Conexelectronic", 1, 45),
+        ("D", G_SF, "K1", "Releu 24 V DC, 2 contacte comutatoare, montat pe soclu DIN", "5 A", "plug-in", "Omron MY2N-D2 DC24 + soclu PYF08A-E", "TME / Conexelectronic", 1, 45),
         ("P", G_SF, "K1", "Releu de siguranță cu contacte ghidate forțat", "24 V DC, 2NO+2NC", "PCB", "Omron G7SA-2A2B DC24", "TME", 1, 140),
         ("D", G_SF, "S1", "Buton E-STOP ciupercă 40 mm, cu reținere, 1NC", "22 mm", "panou", "LAY37-11ZS / XB2-ES542", "AliExpress / Conexelectronic", 1, 30),
         ("P", G_SF, "S1", "Buton E-STOP (EN ISO 13850), 2NC", "22 mm", "panou", "Eaton M22-PVT + M22-K02 + M22-I1-Y", "TME", 1, 160),
         ("D", G_SF, "S2", "Buton CONFIRM iluminat NO, LED 24 V verde", "22 mm", "panou", "LA38-11D / XB2-EW3361", "AliExpress / Conexelectronic", 1, 18),
         ("P", G_SF, "S2", "Buton CONFIRM iluminat NO, LED 24 V verde", "22 mm", "panou", "Schneider XB5AW33B5", "TME", 1, 95),
         ("A", G_SF, "LED-uri", "Bandă/placă WS2812B, 3 LED (în capacul cutiei)", "5 V", "—", "WS2812B 3 px", "Optimus Digital", 1, 6),
-        ("D", G_SF, "B1", "Senzor inductiv M12 NPN NO, 4 mm, 10–30 V (HOME)", "Sn 4 mm", "M12", "LJ12A3-4-Z/BX", "AliExpress / Optimus Digital", 1, 18),
+        ("D", G_SF, "B1", "Senzor inductiv M12 PNP NO, 4 mm, 10–30 V (HOME) — PNP obligatoriu pe kitul din module", "Sn 4 mm", "M12", "LJ12A3-4-Z/BY", "AliExpress / Optimus Digital", 1, 18),
         ("P", G_SF, "B1", "Senzor inductiv M12 NPN NO, conector M12 (HOME)", "Sn 4 mm, repetabilitate ≤ 0,01 mm", "M12", "Omron E2B-M12KS04-M1-C1 + cablu M12", "TME", 1, 160),
         ("A", G_SF, "B2", "Microîntrerupător cu rolă (LIMITĂ capăt), folosit pe NC", "5 A", "—", "Omron V-156-1C25", "TME", 1, 12),
         # ---------------- display HMI ----------------
@@ -176,9 +198,10 @@ def rows(stroke=REF_STROKE):
         ("A", G_CAB, "—", "Papuci (ferule) izolați 0,25 / 0,5 / 0,75 mm², set 100 buc. + clește", "—", "—", "set ferule", "Dedeman / TME", 1, 25),
         ("A", G_CAB, "—", "Marcaje fire (inele numerotate W01…W60) + tub termocontractabil 3/6 mm", "—", "—", "—", "AliExpress / TME", 1, 20),
         ("A", G_CAB, "—", "Presetupe M16 (×6) și M12 (×2) cu contrapiuliță", "IP68", "—", "LAPP SKINTOP", "TME", 1, 30),
-    ] + wire_rows() + [
+    ] + wire_rows("lista-fire.csv", "P") + wire_rows("lista-fire-module.csv", "D") + [
         # ---------------- carcase ----------------
-        ("A", G_BOX, "—", "Cutie electronică ABS IP54 ≈ 160×110×70 (cu găuri pentru GX16, DC, presetupe)", "IP54", "—", "Gainta G2108 / Kradex Z74", "TME", 1, 45),
+        ("P", G_BOX, "—", "Cutie electronică ABS IP54 ≈ 160×110×70 (cu găuri pentru GX16, DC, presetupe)", "IP54", "—", "Gainta G2108 / Kradex Z74", "TME", 1, 45),
+        ("D", G_BOX, "—", "Cutie electronică ABS IP65 ≈ 280×220×130 cu placă de montaj (module + șină DIN)", "IP65", "—", "Gainta G2118 / generic IP65 + placă", "TME / Dedeman", 1, 85),
         ("A", G_BOX, "—", "Cutie pupitru (E-STOP + CONFIRM), 2 găuri 22 mm, cu clemă", "IP65", "—", "Gainta / generic 2 posturi", "TME / Conexelectronic", 1, 30),
         ("A", G_BOX, "—", "Consumabile: coliere, distanțiere M3, șuruburi", "—", "—", "—", "—", 1, 15),
         ("A", G_BOX, "—", "Etichete avertizare (prindere mâini), plăcuță marcaj, manual tipărit", "—", "—", "—", "tipografie", 1, 15),
@@ -186,9 +209,8 @@ def rows(stroke=REF_STROKE):
         ("O", G_OPT, "ENC", f"Riglă magnetică DRO 5 µm, cap citire TTL A/B 5 V + bandă {pmt} m (recomandat la 3000 mm)", "5 µm/impuls x4", "—", "Ditron / Sino magnetic scale TTL", "AliExpress", 1, round(300 + 55 * pm)),
         ("O", G_OPT, "ENC-alt", f"Alternativă: senzor AS5311 (placă adaptor) + bandă magnetică 2 mm/pereche poli {pmt} m", "1,953 µm/numărare", "—", "ams AS5311-TS_EK_AB + MS10-20", "TME / Mouser", 1, round(390 + 60 * pm)),
         ("O", G_OPT, "—", "Lanț portcablu 10×15 mm, jumătate din cursă (doar cu encoder)", "—", "—", "—", "AliExpress", 1, round(15 + 6 * pm)),
-        ("O", G_OPT, "B3", "Sondă temperatură DS18B20 (compensare termică)", "—", "—", "DS18B20 capsulat", "Optimus Digital", 1, 10),
+        ("O", G_OPT, "B3", "Sondă temperatură DS18B20 (compensare termică) + adaptor cu borne și 4,7 kΩ (la kitul din module)", "—", "—", "DS18B20 capsulat + adaptor", "Optimus Digital", 1, 14),
         ("O", G_OPT, "—", "Prelungitor cablu motor 3 m (montaj cu motorul la capătul îndepărtat de pânză)", "4×0,34 ecranat", "—", "LiYCY + GX16-4", "TME", 1, 30),
-        ("O", G_OPT, "U1-mod", "Modul buck LM2596 reglabil cu radiator (doar pentru placă realizată acasă, în locul U1/L1/D2/C3/C4)", "ieșire reglată 5,10 V", "modul", "LM2596 DC-DC module", "Optimus Digital / Bitmi", 1, 12),
         ("O", G_OPT, "PS1-B", "Alimentare varianta B: sursă LRS-75-24 cu borne + modul IEC C14 cu siguranță și întrerupător + cutie — DOAR ELECTRICIAN AUTORIZAT", "75 W", "—", "Mean Well LRS-75-24 + Schurter KD", "TME", 1, 140),
     ]
     return R
@@ -291,7 +313,7 @@ def main():
     md = f"""# Lista de componente (BOM) — Opritor Digital, rev. hardware A
 
 > Fișier generat de `tools/gen_bom.py` (sursa: funcția `rows()`; firele interne din `lista-fire.csv`). Nu editați manual tabelele —
-> modificați scriptul și rulați `python3 hardware/tools/gen_cablare.py && python3 hardware/tools/gen_bom.py`.
+> modificați scriptul și rulați `python3 hardware/tools/gen_cablare.py && python3 hardware/tools/gen_cablare_module.py && python3 hardware/tools/gen_bom.py`.
 > Varianta CSV pentru import în foi de calcul: [`BOM.csv`](BOM.csv) (șina de referință 2000 mm).
 
 **Prețurile sunt ESTIMĂRI orientative** (lei, cu TVA, decembrie 2026, cantități de 1–10 buc.). Verificați la furnizori înainte de comandă.
@@ -319,11 +341,13 @@ Diferențele provin din profil, curea, capac anti-praf, grinda suport, masa de s
 ### Ce diferă între kit DIY și produs asamblat
 | Element | Kit DIY | Produs asamblat |
 |---|---|---|
-| Releu E-STOP K1 | Finder 40.52 (releu industrial) | **Omron G7SA** – contacte ghidate forțat (EN 61810-3) |
+| Releu E-STOP K1 | Omron MY2N + soclu DIN PYF08A | **Omron G7SA** – contacte ghidate forțat (EN 61810-3) |
 | Buton E-STOP | generic 22 mm, 1NC | Eaton M22 conform EN ISO 13850, 2NC |
-| Senzor HOME | LJ12A3-4-Z/BX (repetabilitate ≈ 0,04 mm) | Omron E2B (≤ 0,01 mm), conector M12 |
+| Electronica din cutie | **module** pe placă de montaj + șină DIN, cablate de client (`CABLARE-MODULE.md`) | placa OD-CTRL — **PCB: de proiectat (KiCad) — etapa următoare** (`CABLARE.md`) |
+| Senzor HOME | LJ12A3-4-Z/**BY** — PNP (repetabilitate ≈ 0,04 mm) | Omron E2B (≤ 0,01 mm), conector M12 |
 | Buton CONFIRM | generic LA38 | Schneider XB5 |
-| Placa OD-CTRL + display | asamblate și testate, livrate în kit; clientul face cablajul (CABLARE.md) | montate, cablate, calibrate, instalate pe fierăstrău |
+| Firmware | opțiunea hardware **DIY** (EN activ LOW, buzzer activ, RS485 cu direcție automată) | opțiunea hardware **PCB** |
+| Montaj | clientul montează modulele și face cablajul (CABLARE-MODULE.md) | montat, cablat, calibrat, instalat pe fierăstrău |
 
 ## 3. Model de cost (șină 2000 mm, lot 50 buc.)
 
@@ -356,7 +380,7 @@ digitală costă 800–2.000 lei dar nu poziționează singure și nu au ecran c
 3. **Curea**: cu inserție de OȚEL (nu fibră de sticlă), lățime 10 mm; lungimea pe variantă în tabelul §2 (2000 mm: ≈ 4,53 m ⇒ 5 m).
 4. Profilul V-slot 2060: debitare la lungime ± 0,5 mm cu capete perpendiculare (plăcile de capăt se prind frontal). La 3000 mm: 2 × 1600 mm,
    capetele de îmbinare **frezate plan** (vezi MECANICA §3.7).
-5. Driverul TMC2209: module cu pinul **PDN_UART** accesibil (BTT v1.3, FYSETC v3.1). Verificați EN (CABLARE, pasul 6).
+5. Driverul TMC2209: module cu pinul **PDN_UART** accesibil (BTT v1.3, FYSETC v3.1). Verificați EN (CABLARE.md pasul 6 / CABLARE-MODULE.md pasul 5 — la kitul din module EN e activ LOW).
 6. Sursa de alimentare: **SELV, cu marcaj CE**; pe varianta recomandată nu se lucrează deloc la 230 V (sursa se bagă în priză).
 7. **Display Waveshare ESP32-S3-Touch-LCD-4.3**: verificați la cumpărare că este versiunea cu RS485 pe bornă (modelul „-4.3”, nu „-4.3B”/alt
    model cu alt pinout); intrarea de 5 V și borna RS485 se verifică pe placa reală înainte de cablare (`DISPLAY.md` §4).

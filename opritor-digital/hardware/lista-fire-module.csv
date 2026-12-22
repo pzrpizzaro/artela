@@ -1,0 +1,87 @@
+Fir,Pas,Circuit,De_la_componenta,De_la_pin,La_componenta,La_pin,Culoare,Sectiune_mm2,AWG,Lungime_m,Tip,Terminatie_de_la,Terminatie_la,Nota
+W47,2,+24 V intrare,Mufă panou J1b,+ (centru),Portsiguranță F1,1 (jos),roșu,0.75,AWG 18,0.15,fir,lipit + termo,"ferulă 0,75",
+W48,2,+24 V după F1,Portsiguranță F1,2 (sus),Șir cleme X1,"1 (+24 V, jos)",roșu,0.75,AWG 18,0.1,fir,"ferulă 0,75","ferulă 0,75",
+W49,2,0 V intrare,Mufă panou J1b,− (manta),Șir cleme X1,"8 (0 V, jos)",negru,0.75,AWG 18,0.3,fir,lipit + termo,"ferulă 0,75",
+W50,2,punte 0 V stânga → dreapta,Șir cleme X1,"11 (0 V, jos)",Șir cleme X1,"16 (0 V, jos)",negru,0.75,AWG 18,0.5,fir,"ferulă 0,75","ferulă 0,75",leagă cele două grupe de 0 V
+W51,3,+24 V → buck,Șir cleme X1,"3 (+24 V, jos)",Modul LM2596 U1,IN+,roșu,0.75,AWG 18,0.15,fir,"ferulă 0,75",lipit în pad,
+W52,3,0 V → buck,Șir cleme X1,"7 (0 V, jos)",Modul LM2596 U1,IN−,negru,0.75,AWG 18,0.15,fir,"ferulă 0,75",lipit în pad,
+W53,3,+5 V din buck,Modul LM2596 U1,OUT+,Șir cleme X1,"12 (+5 V, jos)",roșu,0.75,AWG 18,0.3,fir,lipit în pad,"ferulă 0,75",OUT− nu se leagă (comun intern cu IN−)
+W54,4,+5 V ESP32,Șir cleme X1,"15 (+5 V, sus)",Placă borne ESP32,5V,roșu,0.5,AWG 20,0.15,fir,"ferulă 0,5","ferulă 0,5",
+W55,4,GND ESP32,Placă borne ESP32,GND (dreapta jos),Șir cleme X1,"16 (0 V, sus)",negru,0.5,AWG 20,0.2,fir,"ferulă 0,5","ferulă 0,5",
+W56,5,"3,3 V driver",Placă borne ESP32,3V3,Placă-adaptor PA1,3V3,roșu,0.25,AWG 24,0.12,fir,"ferulă 0,25","ferulă 0,25",
+W57,5,STEP,Placă borne ESP32,4,Placă-adaptor PA1,STEP,galben,0.25,AWG 24,0.12,fir,"ferulă 0,25","ferulă 0,25",
+W58,5,DIR,Placă borne ESP32,5,Placă-adaptor PA1,DIR,verde,0.25,AWG 24,0.12,fir,"ferulă 0,25","ferulă 0,25",
+W59,5,EN,Placă borne ESP32,6,Placă-adaptor PA1,EN,albastru,0.25,AWG 24,0.12,fir,"ferulă 0,25","ferulă 0,25",EN: activ LOW la GPIO6 în varianta DIY
+W60,5,DIAG,Placă borne ESP32,7,Placă-adaptor PA1,DIAG,gri,0.25,AWG 24,0.12,fir,"ferulă 0,25","ferulă 0,25",
+W61,5,TX,Placă borne ESP32,17,Placă-adaptor PA1,TX,alb,0.25,AWG 24,0.12,fir,"ferulă 0,25","ferulă 0,25",
+W62,5,RX,Placă borne ESP32,18,Placă-adaptor PA1,RX,maro,0.25,AWG 24,0.12,fir,"ferulă 0,25","ferulă 0,25",
+W63,5,măsurare VM,Placă-adaptor PA1,VS,Placă borne ESP32,1,roz,0.25,AWG 24,0.3,fir,"ferulă 0,25","ferulă 0,25","divizor 100k/10k pe PA1, din VM (după K1)"
+W08,6,lanț E-STOP,Șir cleme X1,"1 (+24 V, sus)",E-STOP S1,11 (NC),alb,0.25,AWG 24,2.0,cablu,"ferulă 0,25","ferulă 0,25","cablu pupitru 6×0,25, miez alb"
+W09,6,lanț E-STOP → bobină K1,E-STOP S1,12 (NC),Releu K1 (soclu PYF08A),14 (+),maro,0.25,AWG 24,2.0,cablu,"ferulă 0,25","ferulă 0,25",miez maro
+W64,6,+24 V la contactul K1,Șir cleme X1,"6 (+24 V, sus)",Releu K1 (soclu PYF08A),9 (COM),roșu,0.75,AWG 18,0.2,fir,"ferulă 0,75","ferulă 0,75",
+W65,6,VM motor (după K1),Releu K1 (soclu PYF08A),5 (NO),Placă-adaptor PA1,VM+,roșu,0.75,AWG 18,0.4,fir,"ferulă 0,75","ferulă 0,75",
+W66,6,0 V driver,Placă-adaptor PA1,GND,Șir cleme X1,"11 (0 V, sus)",negru,0.75,AWG 18,0.5,fir,"ferulă 0,75","ferulă 0,75",
+W67,6,bobină K1 −,Releu K1 (soclu PYF08A),13 (−),Șir cleme X1,"10 (0 V, sus)",negru,0.25,AWG 24,0.1,fir,"ferulă 0,25","ferulă 0,25",
+W68,6,E-STOP sens,E-STOP S1,12 (NC),Modul optocuplor OPT1,IN3,roz,0.25,AWG 24,2.0,cablu,ferulă dublă (cu W09),"ferulă 0,25","miezul roz (fostă rezervă), tot din borna 12 a lui S1"
+W14,7,motor 1,Mufă cablu GX16-4,1,Fir motor,negru (A+),alb,0.34,AWG 22,2.0,cablu,lipit în GX16,lipit + termo,"cablu LiYCY 4×0,34"
+W15,7,motor 2,Mufă cablu GX16-4,2,Fir motor,verde (A−),maro,0.34,AWG 22,2.0,cablu,lipit în GX16,lipit + termo,"cablu LiYCY 4×0,34"
+W16,7,motor 3,Mufă cablu GX16-4,3,Fir motor,roșu (B+),verde,0.34,AWG 22,2.0,cablu,lipit în GX16,lipit + termo,"cablu LiYCY 4×0,34"
+W17,7,motor 4,Mufă cablu GX16-4,4,Fir motor,albastru (B−),galben,0.34,AWG 22,2.0,cablu,lipit în GX16,lipit + termo,"cablu LiYCY 4×0,34"
+W69,7,motor A1,Mufă panou GX16-4,1,Placă-adaptor PA1,A1,negru,0.34,AWG 22,0.2,fir,lipit în GX16,"ferulă 0,34",
+W70,7,motor A2,Mufă panou GX16-4,2,Placă-adaptor PA1,A2,verde,0.34,AWG 22,0.2,fir,lipit în GX16,"ferulă 0,34",
+W71,7,motor B1,Mufă panou GX16-4,3,Placă-adaptor PA1,B1,roșu,0.34,AWG 22,0.2,fir,lipit în GX16,"ferulă 0,34",
+W72,7,motor B2,Mufă panou GX16-4,4,Placă-adaptor PA1,B2,albastru,0.34,AWG 22,0.2,fir,lipit în GX16,"ferulă 0,34",
+W73,7,ecran motor,Mufă panou GX16-4,papuc ecran,Placă-adaptor PA1,SH (GND),tresă,0.25,AWG 24,0.2,fir,papuc M3,"ferulă 0,25",
+W19,8,HOME +24 V,Senzor HOME,maro (BN),Șir cleme X1,"5 (+24 V, sus)",maro,0.25,AWG 24,1.0,senzor,cablul senzorului,"ferulă 0,25",
+W20,8,HOME semnal,Senzor HOME,negru (BK),Modul optocuplor OPT1,IN1,negru,0.25,AWG 24,1.0,senzor,cablul senzorului,"ferulă 0,25",
+W21,8,HOME 0 V,Senzor HOME,albastru (BU),Șir cleme X1,"7 (0 V, sus)",albastru,0.25,AWG 24,1.0,senzor,cablul senzorului,"ferulă 0,25",
+W74,8,"3,3 V optocuplor",Placă-adaptor PA1,3V3 (jos),Modul optocuplor OPT1,VCC,roșu,0.25,AWG 24,0.05,fir,"ferulă 0,25",pin Dupont / ferulă,
+W75,8,GND optocuplor,Placă-adaptor PA1,GND (jos),Modul optocuplor OPT1,GND,negru,0.25,AWG 24,0.05,fir,"ferulă 0,25",pin Dupont / ferulă,
+W76,8,HOME → GPIO8,Modul optocuplor OPT1,OUT1,Placă borne ESP32,8,gri,0.25,AWG 24,0.12,fir,pin Dupont / ferulă,"ferulă 0,25",
+W77,8,LIMIT → GPIO9,Modul optocuplor OPT1,OUT2,Placă borne ESP32,9,alb,0.25,AWG 24,0.12,fir,pin Dupont / ferulă,"ferulă 0,25",
+W78,8,ESTOP → GPIO10,Modul optocuplor OPT1,OUT3,Placă borne ESP32,10,roz,0.25,AWG 24,0.12,fir,pin Dupont / ferulă,"ferulă 0,25",
+W80,8,0 V intrări opto,Modul optocuplor OPT1,G (intrare),Șir cleme X1,"9 (0 V, sus)",negru,0.25,AWG 24,0.3,fir,"ferulă 0,25","ferulă 0,25",
+W22,9,LIMITĂ COM,Limitator B2,COM,Șir cleme X1,"4 (+24 V, sus)",maro,0.25,AWG 24,2.7,cablu,"fast-on 2,8","ferulă 0,25",
+W23,9,LIMITĂ NC,Limitator B2,NC,Modul optocuplor OPT1,IN2,alb,0.25,AWG 24,2.7,cablu,"fast-on 2,8","ferulă 0,25",pe NC!
+W24,10,CONFIRM +24 V,Buton CONFIRM S2,13 (NO),Șir cleme X1,"2 (+24 V, sus)",verde,0.25,AWG 24,2.0,cablu,"ferulă 0,25","ferulă 0,25",miez verde
+W25,10,CONFIRM semnal,Buton CONFIRM S2,14 (NO),Modul optocuplor OPT1,IN4,galben,0.25,AWG 24,2.0,cablu,"ferulă 0,25","ferulă 0,25","cablu pupitru, miez galben"
+W26,10,LED buton −,Buton CONFIRM S2,X2 (−),Modul MOSFET Q1 (D4184),OUT−,gri,0.25,AWG 24,2.0,cablu,"ferulă 0,25","ferulă 0,25",miez gri
+W27,10,punte LED +,Buton CONFIRM S2,13,Buton CONFIRM S2,X1 (+),roșu,0.25,AWG 24,0.06,fir,ferulă dublă,"ferulă 0,25",punte în spatele butonului
+W79,10,CONFIRM → GPIO11,Modul optocuplor OPT1,OUT4,Placă borne ESP32,11,galben,0.25,AWG 24,0.12,fir,pin Dupont / ferulă,"ferulă 0,25",
+W81,10,CONF_L → driver LED,Placă borne ESP32,12,Modul MOSFET Q1 (D4184),PWM/TRIG,verde,0.25,AWG 24,0.12,fir,"ferulă 0,25","ferulă 0,25",
+W82,10,0 V driver LED,Modul MOSFET Q1 (D4184),VIN−,Șir cleme X1,"8 (0 V, sus)",negru,0.25,AWG 24,0.3,fir,"ferulă 0,25","ferulă 0,25",
+W28,11,+5 V display,Siguranță F2 1 A,2,Îmbinare S+ (pigtail roșu),—,verde,0.5,AWG 20,3.0,cablu,"ferulă 0,5",lipit + termo,"cablu HMI 2×2×0,5, perechea 2, miez verde"
+W29,11,GND display,Șir cleme X1,"20 (0 V, jos)",Îmbinare S− (pigtail negru),—,galben,0.5,AWG 20,3.0,cablu,"ferulă 0,5",lipit + termo,"perechea 2, miez galben"
+W30,11,ecran cablu HMI,Șir cleme X1,"21 (0 V, jos)",Cablu HMI,tresa,tresă,0.25,AWG 24,0.1,cablu,"ferulă 0,25",—,ecranul doar la cutie; la display se taie
+W31,11,RS485 A,Modul TTL-RS485 RS1,A+,Display HMI,RS485 A,alb,0.5,AWG 20,3.0,cablu,șurub modul,"ferulă 0,5","perechea 1, miez alb"
+W32,11,RS485 B,Modul TTL-RS485 RS1,B−,Display HMI,RS485 B,maro,0.5,AWG 20,3.0,cablu,șurub modul,"ferulă 0,5","perechea 1, miez maro"
+W33,11,+5 V display,Îmbinare S+,—,Display HMI,USB-C VBUS,roșu,0.5,AWG 20,0.2,pigtail,lipit + termo,mufă USB-C,pigtail USB-C (DISPLAY.md §4)
+W34,11,GND display,Îmbinare S−,—,Display HMI,USB-C GND,negru,0.5,AWG 20,0.2,pigtail,lipit + termo,mufă USB-C,
+W83,11,"3,3 V → WAGO X3",Placă borne ESP32,3V3 (al 2-lea),WAGO X3,1,roșu,0.25,AWG 24,0.3,fir,"ferulă 0,25",direct în WAGO,
+W84,11,"3,3 V RS485",WAGO X3,3,Modul TTL-RS485 RS1,VCC,roșu,0.25,AWG 24,0.12,fir,direct în WAGO,pin Dupont,
+W85,11,RS485 RX,Placă borne ESP32,40,Modul TTL-RS485 RS1,RXD,verde,0.25,AWG 24,0.1,fir,"ferulă 0,25",pin Dupont,
+W86,11,RS485 TX,Placă borne ESP32,39,Modul TTL-RS485 RS1,TXD,galben,0.25,AWG 24,0.1,fir,"ferulă 0,25",pin Dupont,dacă nu comunică: inversați TXD/RXD (nu se strică nimic)
+W87,11,GND RS485,Modul TTL-RS485 RS1,GND,Șir cleme X1,"17 (0 V, sus)",negru,0.25,AWG 24,0.5,fir,pin Dupont,"ferulă 0,25",
+W88,11,+5 V display,Șir cleme X1,"14 (+5 V, jos)",Siguranță F2 1 A,1,roșu,0.5,AWG 20,0.05,fir,"ferulă 0,5","ferulă 0,5",
+W89,12,BUZ → driver,Placă borne ESP32,21,Modul MOSFET Q2 (D4184),PWM/TRIG,galben,0.25,AWG 24,0.1,fir,"ferulă 0,25","ferulă 0,25",
+W90,12,0 V driver buzzer,Modul MOSFET Q2 (D4184),VIN−,Șir cleme X1,"18 (0 V, sus)",negru,0.25,AWG 24,0.3,fir,"ferulă 0,25","ferulă 0,25",
+W91,12,buzzer −,Buzzer activ 5 V BZ1,−,Modul MOSFET Q2 (D4184),OUT−,negru,0.25,AWG 24,0.1,fir,lipit + termo,"ferulă 0,25",
+W92,12,buzzer +5 V,Șir cleme X1,"13 (+5 V, sus)",Buzzer activ 5 V BZ1,+,roșu,0.25,AWG 24,0.5,fir,"ferulă 0,25",lipit + termo,
+W93,12,LED date,Placă borne ESP32,47,Bandă WS2812B,DIN,galben,0.25,AWG 24,0.3,fir,"ferulă 0,25",lipit,
+W94,12,LED +5 V (prin D1),Șir cleme X1,"12 (+5 V, sus)",Bandă WS2812B,5V,roșu,0.25,AWG 24,0.5,fir,"ferulă 0,25",lipit,"dioda D1 1N5819 lipită în fir (anod spre X1), tub termo"
+W95,12,LED 0 V,Bandă WS2812B,GND,Șir cleme X1,"19 (0 V, sus)",negru,0.25,AWG 24,0.5,fir,lipit,"ferulă 0,25",
+W38,13,encoder +3V3,Cap encoder,+3V3,Placă-adaptor PA1,E+,roșu,0.14,AWG 26,1.5,senzor,cablul encoderului,"ferulă 0,25","OPȚIONAL; AS5311 alimentat la 3,3 V (fără convertor de nivel)"
+W39,13,encoder 0V,Cap encoder,0V,Placă-adaptor PA1,E−,negru,0.14,AWG 26,1.5,senzor,cablul encoderului,"ferulă 0,25","OPȚIONAL; AS5311 alimentat la 3,3 V (fără convertor de nivel)"
+W40,13,encoder A,Cap encoder,A,Placă-adaptor PA1,EA,verde,0.14,AWG 26,1.5,senzor,cablul encoderului,"ferulă 0,25","OPȚIONAL; AS5311 alimentat la 3,3 V (fără convertor de nivel)"
+W41,13,encoder B,Cap encoder,B,Placă-adaptor PA1,EB,alb,0.14,AWG 26,1.5,senzor,cablul encoderului,"ferulă 0,25","OPȚIONAL; AS5311 alimentat la 3,3 V (fără convertor de nivel)"
+W42,13,encoder Z,Cap encoder,Z,Placă-adaptor PA1,EZ,galben,0.14,AWG 26,1.5,senzor,cablul encoderului,"ferulă 0,25","OPȚIONAL; AS5311 alimentat la 3,3 V (fără convertor de nivel)"
+W43,13,encoder ecran,Cap encoder,ecran,Placă-adaptor PA1,ESH,tresă,0.14,AWG 26,1.5,senzor,cablul encoderului,"ferulă 0,25","OPȚIONAL; AS5311 alimentat la 3,3 V (fără convertor de nivel)"
+W44,13,DS18B20 VDD,Sondă DS18B20,VDD,Adaptor DS18B20,t+,roșu,0.14,AWG 26,0.5,senzor,cablul sondei,șurub adaptor,opțional
+W45,13,DS18B20 DQ,Sondă DS18B20,DQ,Adaptor DS18B20,tD,galben,0.14,AWG 26,0.5,senzor,cablul sondei,șurub adaptor,opțional
+W46,13,DS18B20 GND,Sondă DS18B20,GND,Adaptor DS18B20,t−,negru,0.14,AWG 26,0.5,senzor,cablul sondei,șurub adaptor,opțional
+W96,13,ENC_B,Placă-adaptor PA1,ENC_B,Placă borne ESP32,15,alb,0.14,AWG 26,0.12,fir,"ferulă 0,25","ferulă 0,25",opțional
+W97,13,ENC_Z,Placă-adaptor PA1,ENC_Z,Placă borne ESP32,16,galben,0.14,AWG 26,0.12,fir,"ferulă 0,25","ferulă 0,25",opțional
+W98,13,ENC_A,Placă-adaptor PA1,ENC_A,Placă borne ESP32,14,verde,0.14,AWG 26,0.3,fir,"ferulă 0,25","ferulă 0,25",opțional
+W99,13,"3,3 V sondă",WAGO X3,2,Adaptor DS18B20,VCC,roșu,0.25,AWG 24,0.05,fir,direct în WAGO,pin Dupont,opțional
+W100,13,TEMP,Placă borne ESP32,2,Adaptor DS18B20,DAT,galben,0.25,AWG 24,0.1,fir,"ferulă 0,25",pin Dupont,opțional
+W101,13,GND sondă,Placă borne ESP32,GND (dreapta sus),Adaptor DS18B20,GND,negru,0.25,AWG 24,0.1,fir,"ferulă 0,25",pin Dupont,opțional

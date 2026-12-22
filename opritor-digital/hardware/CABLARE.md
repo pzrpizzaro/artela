@@ -4,6 +4,8 @@
 
 Desenul complet, fir cu fir: [`cablare-complet.pdf`](cablare-complet.pdf) / [`cablare-complet.png`](cablare-complet.png). Lista tuturor firelor: [`lista-fire.csv`](lista-fire.csv). Schema electrică: [`schema.pdf`](schema.pdf). Pini: [`PINOUT.md`](PINOUT.md). Piese: [`BOM.md`](BOM.md). Display: [`DISPLAY.md`](DISPLAY.md). Mecanică: [`MECANICA.md`](MECANICA.md).
 
+> **Construiți primul exemplar acasă, fără placa PCB?** Interiorul cutiei se face din **module** (ESP32 pe placă de borne, driver pe placă-adaptor, optocuploare, releu pe șină DIN): urmați [`CABLARE-MODULE.md`](CABLARE-MODULE.md) / [`cablare-module.pdf`](cablare-module.pdf). Placa OD-CTRL desenată aici este varianta „produs asamblat” — **PCB: de proiectat (KiCad) — etapa următoare**. Exteriorul (sursă, motor, senzori, pupitru, display) este identic în ambele variante.
+
 > ⚠ **Reguli de bază**
 > 1. Lucrați **numai cu sursa scoasă din priză**. Condensatoarele de 470 µF se descarcă în câteva secunde — așteptați ca LED-ul POWER să se stingă.
 > 2. **Nu conectați/deconectați niciodată motorul cu driverul alimentat** — TMC2209 se distruge instantaneu.

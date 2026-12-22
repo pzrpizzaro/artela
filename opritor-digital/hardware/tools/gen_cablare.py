@@ -225,9 +225,9 @@ def wire_label(s, w, off=0.5):
 # poziția etichetei pe segmentul cel mai lung (0…1) — eșalonată în mănunchiuri
 LABEL_POS = {"W01": 0.5, "W02": 0.5, "W03": 0.5, "W04": 0.55, "W05": 0.45, "W06": 0.5, "W07": 0.5,
              "W08": 0.27, "W09": 0.27, "W10": 0.2, "W11": 0.45, "W12": 0.7, "W13": 0.2, "W14": 0.5, "W15": 0.5, "W16": 0.5, "W17": 0.5,
-             "W18": 0.5, "W19": 0.3, "W20": 0.55, "W21": 0.8, "W22": 0.35, "W23": 0.65, "W24": 0.27, "W25": 0.27, "W26": 0.27, "W27": 0.5,
+             "W18": 0.5, "W19": 0.3, "W20": 0.3, "W21": 0.3, "W22": 0.3, "W23": 0.3, "W24": 0.27, "W25": 0.27, "W26": 0.27, "W27": 0.5,
              "W28": 0.27, "W29": 0.3, "W30": 0.45, "W31": 0.6, "W32": 0.35, "W33": 0.5, "W34": 0.5, "W35": 0.5, "W36": 0.5, "W37": 0.5,
-             "W38": 0.3, "W39": 0.55, "W40": 0.8, "W41": 0.3, "W42": 0.55, "W43": 0.5, "W44": 0.35, "W45": 0.6, "W46": 0.85}
+             "W38": 0.3, "W39": 0.3, "W40": 0.3, "W41": 0.3, "W42": 0.3, "W43": 0.5, "W44": 0.3, "W45": 0.3, "W46": 0.3}
 
 
 def components(d):
@@ -751,6 +751,10 @@ def write_md():
            "Desenul complet, fir cu fir: [`cablare-complet.pdf`](cablare-complet.pdf) / [`cablare-complet.png`](cablare-complet.png). "
            "Lista tuturor firelor: [`lista-fire.csv`](lista-fire.csv). Schema electrică: [`schema.pdf`](schema.pdf). Pini: [`PINOUT.md`](PINOUT.md). "
            "Piese: [`BOM.md`](BOM.md). Display: [`DISPLAY.md`](DISPLAY.md). Mecanică: [`MECANICA.md`](MECANICA.md).", "",
+           "> **Construiți primul exemplar acasă, fără placa PCB?** Interiorul cutiei se face din **module** (ESP32 pe placă de borne, driver pe placă-adaptor, "
+           "optocuploare, releu pe șină DIN): urmați [`CABLARE-MODULE.md`](CABLARE-MODULE.md) / [`cablare-module.pdf`](cablare-module.pdf). "
+           "Placa OD-CTRL desenată aici este varianta „produs asamblat” — **PCB: de proiectat (KiCad) — etapa următoare**. "
+           "Exteriorul (sursă, motor, senzori, pupitru, display) este identic în ambele variante.", "",
            "> ⚠ **Reguli de bază**",
            "> 1. Lucrați **numai cu sursa scoasă din priză**. Condensatoarele de 470 µF se descarcă în câteva secunde — așteptați ca LED-ul POWER să se stingă.",
            "> 2. **Nu conectați/deconectați niciodată motorul cu driverul alimentat** — TMC2209 se distruge instantaneu.",

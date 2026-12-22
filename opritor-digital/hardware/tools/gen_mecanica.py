@@ -495,16 +495,19 @@ def sheet2():
     arrow(s, px0 - 62, tyy + 60, -1, 0, "#2e7d32")
     s.text(px0 + 26, tyy + 64, "avans piesă (spre pânză)", 8.5, col="#2e7d32", weight="bold")
     s.text(rx0 + 60, tyy + 64, "OPERATOR →", 8.5, col=BLOCK, weight="bold")
-    for (tx_, ty_, n, txt) in ((hx, hy, 1, "articulație Ø6 + bilă cu arc: poziții JOS / SUS"),
-                               (px0 + 2, arm_y - 6, 2, "cărucior culisant pe braț, fixare M6"),
-                               (post_x + 7, tyy - 60, 3, "stâlp pe sanie (se mută st./dr.)"),
-                               (px0 + pw / 2, tyy - 100, 4, "pastilă reglaj M6×0,75 (fața spre pânză)")):
+    # legenda numerotată (fără linii lungi) + baloane lângă piese, cu linii scurte care nu se încrucișează
+    for n, txt in ((1, "articulație Ø6 + bilă cu arc: poziții JOS / SUS"), (2, "cărucior culisant pe braț, fixare M6"),
+                   (3, "stâlp pe sanie (se mută st./dr.)"), (4, "pastilă reglaj M6×0,75 (fața spre pânză)")):
         by = 562 + 24 * (n - 1)
-        s.line(tx_, ty_, 1232, by, col="#444", w=0.8)
-        s.raw(f'<circle cx="{tx_}" cy="{ty_}" r="2.2" fill="#444"/>')
         s.raw(f'<circle cx="1232" cy="{by}" r="9" fill="#fff" stroke="#14365c" stroke-width="1.3"/>')
         s.text(1232, by + 3.8, str(n), 10, "middle", col="#14365c", weight="bold")
         s.text(1219, by + 4, txt, 9.5, "end")
+    for (tx_, ty_, n, bx, by) in ((hx + 6, hy - 4, 1, 1456, 684), (px0 - 4, arm_y + 6, 2, 1150, 740),
+                                  (post_x + 14, tyy - 60, 3, 1456, 806), (px0 + pw / 2 - 7, tyy - 100, 4, 1150, 790)):
+        s.line(tx_, ty_, bx + (9 if bx < tx_ else -9), by, col="#444", w=0.8)
+        s.raw(f'<circle cx="{tx_}" cy="{ty_}" r="2.2" fill="#444"/>')
+        s.raw(f'<circle cx="{bx}" cy="{by}" r="9" fill="#fff" stroke="#14365c" stroke-width="1.3"/>')
+        s.text(bx, by + 3.8, str(n), 10, "middle", col="#14365c", weight="bold")
     s.note(925, 522, ["Paleta atinge DOAR primii ≤ 40 mm ai capătului piesei, dinspre operator;",
                       "piesa iese din contact înainte să ajungă la dinți (≥ 50 mm) ⇒ nu e prinsă între pânză și opritor."], 8.5, RED, 12)
 
