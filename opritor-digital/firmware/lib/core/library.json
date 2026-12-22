@@ -1,0 +1,8 @@
+{
+  "name": "opritor-core",
+  "version": "1.0.0",
+  "description": "Logica portabila (C++17, fara Arduino) pentru Opritor Digital: planificator miscare, automat de stare, protocol, configurare, licentiere",
+  "frameworks": "*",
+  "platforms": "*",
+  "build": { "flags": "-std=gnu++17" }
+}
