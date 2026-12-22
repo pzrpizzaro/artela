@@ -24,7 +24,7 @@ sau `{"t":"ack","id":..,"ok":false,"err":"COD","msg":"..."}`.
 ### App -> placă (`"t"` = tip)
 | t | câmpuri | efect |
 |---|---|---|
-| `hello` | `app`, `ver` | handshake; placa răspunde `info` |
+| `hello` | `app`, `ver`, `token?` (cod de împerechere per dispozitiv; ack err `AUTH` dacă lipsește/greșit) | handshake; placa răspunde `info` |
 | `home` | | referențiere (homing) la senzorul de 0 |
 | `move` | `pos` (mm, poziția FEȚEI opritorului față de pânză), `speed?` | mișcare absolută; apropiere finală mereu din aceeași direcție (anti-backlash) |
 | `jog` | `dist` (mm, +/-), `speed?` | mișcare relativă |
@@ -47,15 +47,15 @@ sau `{"t":"ack","id":..,"ok":false,"err":"COD","msg":"..."}`.
 | `log` | `level`, `msg` |
 
 ### Config (`cfg`)
-`stepsPerMm` (80), `maxSpeed` (250 mm/s), `accel` (800 mm/s²), `homingSpeed` (40), `homingDir` (-1),
-`homeOffset` (mm, poziția feței la senzor), `minPos` (0), `maxPos` (2000), `backlash` (mm, 0.05),
-`approachDir` (+1), `approachDist` (2 mm), `invertDir` (false), `motorCurrent` (mA RMS, 900),
+`stepsPerMm` (80), `maxSpeed` (250 mm/s, max 350), `accel` (800 mm/s²), `homingSpeed` (40), `homingDir` (-1),
+`homeOffset` (mm, poziția feței la senzor), `minPos` (130), `maxPos` (2130) — cursă 2000 mm, valorile exacte depind de montaj, `backlash` (mm, 0.05),
+`approachDir` (-1, apropiere finală spre pânză), `approachDist` (2 mm), `invertDir` (false), `motorCurrent` (mA RMS, 900),
 `microsteps` (16), `useEncoder` (false), `encoderMmPerCount` (0.005), `maxFollowingError` (0.3 mm),
 `requireConfirm` (true: mișcarea pornește doar după butonul fizic CONFIRM sau confirmare în app),
 `interlockEnabled` (false: nu se mișcă dacă intrarea „pânză pornită” e activă), `units` ("mm"|"in").
 
 ### Coduri eroare
-`NOT_HOMED`, `OUT_OF_RANGE`, `ESTOP`, `BUSY`, `INTERLOCK`, `BAD_REQUEST`, `FAULT`, `NOT_PRO`.
+`AUTH`, `NOT_HOMED`, `OUT_OF_RANGE`, `ESTOP`, `BUSY`, `INTERLOCK`, `BAD_REQUEST`, `FAULT`, `NOT_PRO`.
 
 ## Reguli de siguranță (impuse de firmware, nu de app)
 1. După pornire: stare `needsHoming`; `move` refuzat până la homing.
@@ -63,3 +63,5 @@ sau `{"t":"ack","id":..,"ok":false,"err":"COD","msg":"..."}`.
 3. Limite software minPos..maxPos; limită hardware la capătul opus → `fault`.
 4. Pierderea conexiunii în timpul jog => stop.
 5. Cu encoder: abatere > maxFollowingError => stop + `fault`.
+6. După reconectare sau repornire nu se reia NICIO mișcare automat.
+7. Status poate include opțional `vin` (V) și `temp` (°C).
