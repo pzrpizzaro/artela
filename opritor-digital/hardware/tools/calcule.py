@@ -74,6 +74,56 @@ def motor_k(i_rms):
     return k_theta / R ** 2 / 1000  # N/mm
 
 
+# ---------------- variante de lungime a șinei ----------------
+VARIANTS = (1000, 1500, 2000, 3000)   # cursă utilă [mm]; profil = cursă + 200
+
+
+def belt_length_m(stroke):
+    """Lungime curea deschisă: 2 × distanța fulie–rolă + înfășurare π·d − zona clemelor + capete în cleme."""
+    prof = stroke + 200
+    centres = prof + 36            # fulia la −18 mm, rola la +18 mm față de capetele profilului
+    return (2 * centres + math.pi * 12.73 - 60 + 80) / 1000
+
+
+def k_at(EA, x, stroke):
+    prof = stroke + 200
+    x_pul, x_idl = -40, prof + 40
+    d1 = x + CLAMP_OFF - x_pul
+    loop = 2 * (x_idl - x_pul) + CIRC
+    d2 = loop - d1 - 80
+    kb = EA * (1 / d1 + 1 / d2)
+    km = motor_k(I_RUN)
+    return 1 / (1 / kb + 1 / km)
+
+
+def variant_table():
+    rows = []
+    for S in VARIANTS:
+        k = k_at(80e3, S, S)
+        prof = S + 200
+        Lfree = prof / 1000
+        f25 = 1 / (2 * Lfree) * math.sqrt(25 / BELT_KG_M)
+        f30 = 1 / (2 * Lfree) * math.sqrt(30 / BELT_KG_M)
+        comp = {
+            "unghi pas": 0.015, "excentricitate": 0.03,
+            "neuniformitate curea": max(0.04, 0.075 * S / 2000),
+            "termic 5K": S * 11.5e-6 * 5,
+            "frecare ±1,5 N": 1.5 / k,
+            "home": 0.03, "flip": 0.02,
+        }
+        if S > 2000:
+            comp["îmbinare profil (treaptă ≤ 0,05)"] = 0.02
+        rss = math.sqrt(sum(v * v for v in comp.values()))
+        comp_t = dict(comp)
+        comp_t["termic 5K"] = S * 11.5e-6 * 1
+        rss_t = math.sqrt(sum(v * v for v in comp_t.values()))
+        # cu encoder AS5311: bandă ±(0,02 + 0,02/m), termic bandă ±1 K, home, flip, îmbinare
+        enc = [0.02 + 0.02 * S / 1000, S * 11.5e-6 * 1, 0.03, 0.02] + ([0.02] if S > 2000 else [])
+        rss_e = math.sqrt(sum(v * v for v in enc))
+        rows.append((S, prof, belt_length_m(S), k, 10 / k, f25, f30, rss, rss_t, rss_e))
+    return rows
+
+
 def main():
     print(f"Pas/rot: {CIRC} mm; rază primitivă {R*1000:.3f} mm")
     for m in (8, 16, 32):
@@ -108,6 +158,9 @@ def main():
     print(f"Buget RSS {rss:.3f} mm, sumă {sum(comp.values()):.3f} mm, RSS cu compensare termică ±1 K: {rss_nt:.3f} mm")
     rep = math.sqrt(0.01 ** 2 + 0.025 ** 2 + 0.02 ** 2)
     print(f"Repetabilitate (aceeași cotă, fără re-homing): ±{rep:.3f} mm")
+    print("Variante: cursă | profil | curea [m] | k la capăt [N/mm] | deplasare 10 N | f ramură 25/30 N [Hz] | RSS ±5K | RSS comp. termică | RSS encoder")
+    for S, prof, bl, k, d10, f25, f30, r1, r2, r3 in variant_table():
+        print(f"  {S:4d} | {prof:4d} | {bl:.2f} | {k:5.1f} | {d10:.3f} | {f25:4.1f}/{f30:4.1f} | ±{r1:.3f} | ±{r2:.3f} | ±{r3:.3f}")
 
 
 if __name__ == "__main__":

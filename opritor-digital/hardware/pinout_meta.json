@@ -4,7 +4,7 @@
   "hw_rev": "A",
   "signals": {
     "STEP":          {"dir": "out", "active": "high", "note": "impuls >= 1 us (TMC2209 min 100 ns); 80 pasi/mm la 1/16 -> 20 kHz la 250 mm/s"},
-    "DIR":           {"dir": "out", "note": "HIGH = +X (departe de panza) cu invertDir=false; setup DIR->STEP >= 20 ns (recomandat 1 us)"},
+    "DIR":           {"dir": "out", "note": "HIGH = +X (departe de panza) cu invertDir=false; setup DIR->STEP >= 20 ns (recomandat 1 us). Montaj stanga/dreapta NU schimba sensul (sina se roteste 180 grade); doar motorul la capatul departe de panza cere invertDir=true. Vezi cheia mounting."},
     "EN":            {"dir": "out", "active": "high", "note": "HIGH = driver ACTIVAT (comanda tranzistorul Q5 care trage EN_N al TMC2209 la GND). Pull-down 100k pe placa: la boot/reset driverul e DEZACTIVAT. E-STOP hardware intrerupe calea independent de GPIO."},
     "DIAG":          {"dir": "in",  "active": "high", "pull": "external 100k pull-down", "note": "TMC2209 DIAG (StallGuard sau eroare driver), 3.3 V direct (VIO=3.3V)"},
     "HOME":          {"dir": "in",  "active": "low",  "pull": "external 10k pull-up 3V3", "note": "optocuplor PC817; senzor inductiv NPN NO 24V (sau microswitch NO). LOW = la home"},
@@ -12,7 +12,6 @@
     "ESTOP_SENSE":   {"dir": "in",  "active": "high", "pull": "external 10k pull-up 3V3", "note": "optocuplor pe lantul E-STOP (dupa butonul NC). Normal LOW; HIGH = E-STOP apasat / lant intrerupt"},
     "CONFIRM_BTN":   {"dir": "in",  "active": "low",  "pull": "external 10k pull-up 3V3", "note": "optocuplor PC817; buton NO 24V. Debounce soft 20-30 ms (RC 1 ms pe placa)"},
     "CONFIRM_LED":   {"dir": "out", "active": "high", "note": "MOSFET AO3400 low-side -> LED 24V din butonul iluminat. PWM permis (LEDC) pentru clipire"},
-    "SAW_INTERLOCK": {"dir": "in",  "active": "low",  "pull": "external 10k pull-up 3V3", "note": "iesire modul izolat (releu de curent / releu 230V) -> optocuplor. LOW = panza PORNITA"},
     "ENC_A":         {"dir": "in",  "note": "cuadratura, prin 74LVC3G17 (5V->3.3V, Schmitt); folositi PCNT cu filtru glitch ~1 us"},
     "ENC_B":         {"dir": "in",  "note": "cuadratura"},
     "ENC_Z":         {"dir": "in",  "active": "high", "note": "index optional (AS5311 Ind); poate lipsi"},
@@ -24,11 +23,20 @@
     "TEMP_1WIRE":    {"dir": "io",  "pull": "external 4.7k pull-up 3V3", "note": "optional DS18B20 pentru compensare termica a scalei (curea)"},
     "I2C_SDA":       {"dir": "io",  "pull": "external 4.7k", "note": "rezervat: display optional / expandor"},
     "I2C_SCL":       {"dir": "io",  "pull": "external 4.7k", "note": "rezervat"},
-    "SPARE_39":      {"dir": "-",   "note": "liber (JTAG MTCK - nu folositi daca debugati prin JTAG)"},
-    "SPARE_40":      {"dir": "-",   "note": "liber (JTAG MTDO)"}
+    "RS485_TX":      {"dir": "out", "note": "UART2 TX -> SP3485 DI. Legatura cu display-ul HMI Waveshare ESP32-S3-Touch-LCD-4.3: 115200 8N1, half-duplex, JSON delimitat de newline (acelasi PROTOCOL ca WebSocket). GPIO39 = JTAG MTCK: nu folositi JTAG extern"},
+    "RS485_RX":      {"dir": "in",  "note": "UART2 RX <- SP3485 RO (iesire activa doar cand RE=LOW). GPIO40 = JTAG MTDO"},
+    "RS485_DE":      {"dir": "out", "active": "high", "pull": "external 10k pull-down", "note": "DE si RE legate: HIGH = transmite, LOW = receptie (implicit la boot). Recomandat: uart_set_mode(UART_MODE_RS485_HALF_DUPLEX) cu RTS=GPIO13 (driverul ESP-IDF comuta automat DE). Display-ul (SP3485 cu directie automata pe placa Waveshare) raspunde doar cand e intrebat / trimite status - evitati coliziunile: controlerul e master"}
   },
   "avoid": [0, 3, 19, 20, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 43, 44, 45, 46, 38, 48],
   "avoid_reason": "0/3/45/46 strapping; 19/20 USB; 26-32 flash; 33-37 PSRAM octal (N8R8); 43/44 UART0 consola; 38/48 LED RGB onboard (v1.1/v1.0)",
+  "mounting": {
+    "x_axis": "X = distanta fata opritor <-> pânza, mereu pozitiva, creste DEPARTE de panza, indiferent de partea de montaj",
+    "side": "left|right (doar afisare in aplicatie: sageata/desenul sinei oglindit). Nu schimba DIR, HOME sau semnul cotelor",
+    "motor_end": "blade (implicit, invertDir=false) | far (motor la capatul indepartat: invertDir=true; HOME si LIMIT_FAR raman pe aceleasi capete fizice: HOME langa panza, LIMIT departe)",
+    "homing": "mereu spre panza (-X), la senzorul HOME de la capatul dinspre panza",
+    "hmi": "display Waveshare ESP32-S3-Touch-LCD-4.3 pe J13 (1 +5V, 2 GND, 3 SH, 4 A, 5 B), RS485 115200; vezi hardware/DISPLAY.md",
+    "rail_variants_mm": {"1000": {"profile": 1200, "belt_m": 2.53, "maxPos_typ": 1130}, "1500": {"profile": 1700, "belt_m": 3.53, "maxPos_typ": 1630}, "2000": {"profile": 2200, "belt_m": 4.53, "maxPos_typ": 2130}, "3000": {"profile": 3200, "belt_m": 6.53, "maxPos_typ": 3130, "encoder": "recomandat"}}
+  },
   "tmc2209": {"rsense_ohm": 0.11, "uart_addr": 0, "baud": 115200, "vio": 3.3, "vm_max_v": 29},
   "encoder": {"type": "AS5311 + banda magnetica 2 mm pol (1 mm pol / 2 mm pereche)", "mm_per_count_x4": 0.001953125}
 }

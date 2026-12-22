@@ -1,86 +1,107 @@
 Varianta,Categorie,Ref,Descriere,Valoare,Capsula,Cod_exemplu,Furnizor_RO,Cant,Pret_unitar_lei,Total_lei
-A,Electronică,U4,Placă dezvoltare ESP32-S3,DevKitC-1 N8R8,modul,ESP32-S3-DevKitC-1-N8R8,Optimus Digital / TME / AliExpress,1,75,75
-A,Electronică,U3,"Driver motor pas cu pas, UART","TMC2209 v1.3, R_sense 0,11 Ω",StepStick,BTT TMC2209 V1.3,AliExpress / Bitmi,1,35,35
-A,Electronică,U1,Regulator buck 5 V 3 A,LM2596S-5.0,TO-263-5,LM2596S-5.0/NOPB,TME,1,9,9
-A,Electronică,L1,Inductor de putere,"33 µH, 3 A",SMD 12×12,Bourns SRR1260-330M,TME,1,6,6
-A,Electronică,D2,Diodă Schottky,40 V 3 A,SMA,SS34,TME,1,0.6,0.6
-O,Opțional,U1-mod,"Modul buck LM2596 reglabil (doar pentru PCB realizat acasă, în locul U1/L1/D2/C3/C4)","ieșire reglată 5,10 V",modul,LM2596 DC-DC module,Optimus Digital / Bitmi,1,12,12
-A,Electronică,Q1,P-MOSFET protecție polaritate,"-40 V, -50 A",TO-252,AOD4185,TME,1,3,3
-A,Electronică,DZ1,Diodă Zener,12 V,SOD-123,BZT52C12,TME,1,0.3,0.3
-A,Electronică,D1,TVS unidirecțional,"28 V, 600 W",SMB,SMBJ28A,TME,1,1.5,1.5
-A,Electronică,F1,Siguranță lentă + suport PCB,"T 3,15 A 250 V",5×20,Littelfuse 0215003.15 + suport,TME / Conexelectronic,1,6,6
-A,Electronică,F2,Siguranță resetabilă PTC,"0,3 A hold",1812,MF-MSMF030-2,TME,1,1.2,1.2
-A,Electronică,F3,Siguranță resetabilă PTC,"0,1 A hold",1812,MF-MSMF010-2,TME,1,1.2,1.2
-A,Electronică,F4,Siguranță resetabilă PTC,"0,2 A hold",1812,MF-MSMF020-2,TME,1,1.2,1.2
-A,Electronică,"C1,C12",Condensator electrolitic low-ESR,470 µF 35 V,Ø10 mm,Panasonic EEU-FR1V471,TME,2,2.5,5.0
-A,Electronică,C13,Condensator electrolitic low-ESR,100 µF 35 V,"Ø6,3 mm",Panasonic EEU-FR1V101,TME,1,1.2,1.2
-A,Electronică,C3,Condensator electrolitic,100 µF 50 V,Ø8 mm,EEU-FR1H101,TME,1,1.5,1.5
-A,Electronică,C4,Condensator electrolitic low-ESR,220 µF 10 V,"Ø6,3 mm",EEU-FR1A221,TME,1,1.0,1.0
-A,Electronică,"C2,C8,C14,+decuplare",Condensator ceramic X7R,100 nF 50 V,0805,CL21B104KBCNNNC,TME,10,0.15,1.5
-A,Electronică,"C11,C20,C23,C26,C31",Condensator ceramic X7R,10 nF 50 V,0805,CL21B103KBANNNC,TME,5,0.15,0.75
-A,Electronică,C40–C42,Condensator ceramic C0G,100 pF 50 V,0805,CL21C101JBANNNC,TME,3,0.15,0.45
-A,Electronică,"R6,R20,R23,R26,R31,R5","Rezistor 0,25 W","4,7 kΩ 1 %",1206,RC1206FR-074K7L,TME,6,0.1,0.6
-A,Electronică,"R7,R13,R21,R24,R27,R32",Rezistor,10 kΩ 1 %,0805,RC0805FR-0710KL,TME,6,0.08,0.48
-A,Electronică,R4,Rezistor,10 kΩ 1 %,0805,RC0805FR-0710KL,TME,1,0.08,0.08
-A,Electronică,"R3,R9,R15,R30,R49",Rezistor,100 kΩ 1 %,0805,RC0805FR-07100KL,TME,5,0.08,0.4
-A,Electronică,"R12,R22,R25,R28,R33,R40–R42",Rezistor,1 kΩ 1 %,0805,RC0805FR-071KL,TME,8,0.08,0.64
-A,Electronică,"R46–R48,R43,R44,R51",Rezistor pull-up,"4,7 kΩ 1 %",0805,RC0805FR-074K7L,TME,6,0.08,0.48
-A,Electronică,"R14,R29,R50",Rezistor gate,100 Ω,0805,RC0805FR-07100RL,TME,3,0.08,0.24
-A,Electronică,R45,Rezistor serie date LED,330 Ω,0805,RC0805FR-07330RL,TME,1,0.08,0.08
-A,Electronică,R2,Rezistor gate Q1,47 kΩ,0805,RC0805FR-0747KL,TME,1,0.08,0.08
-A,Electronică,U5–U9,Optocuplor,PC817C (CTR 200–400 %),DIP-4 / SMD-4,Sharp PC817X3NSZ9F,TME / Conexelectronic,5,0.8,4.0
-A,Electronică,"D20,D23,D26,D31,D6",Diodă semnal,1N4148W,SOD-123,1N4148W,TME,5,0.15,0.75
-A,Electronică,D4,Diodă redresoare (flyback releu),1N4007,DO-41 / SMA,1N4007 / M7,TME,1,0.2,0.2
-A,Electronică,D5,Diodă Schottky alimentare devkit,40 V 1 A,SMA,SS14,TME,1,0.4,0.4
-A,Electronică,D40–D42,Protecție ESD linii encoder,5 V,SOD-323,PESD5V0S1BL,TME,3,0.6,1.8
-A,Electronică,"Q3,Q4",N-MOSFET logic-level,"30 V 5,8 A",SOT-23,AO3400A,TME,2,0.5,1.0
-A,Electronică,Q5,N-MOSFET semnal,"60 V 0,3 A",SOT-23,2N7002,TME,1,0.3,0.3
-A,Electronică,U10,"Buffer triplu Schmitt, intrări 5 V tolerante",74LVC3G17,VSSOP-8,SN74LVC3G17DCUR,TME,1,2.5,2.5
-A,Electronică,U12,"Buffer translatare 3,3→5 V",74AHCT1G125,SOT-23-5,SN74AHCT1G125DBVR,TME,1,1.5,1.5
-A,Electronică,BZ1,Buzzer pasiv magnetic,"5 V, 2,7 kHz, Ø12 mm",THT,CUI CEM-1203(42),TME / Optimus Digital,1,3,3
-A,Electronică,LED1,LED verde POWER,verde,0805,LTST-C171GKT,TME,1,0.3,0.3
-A,Electronică,"J1,J4",Bornă PCB cu șurub 2 poli,"5,08 mm",THT,"Phoenix MKDS 1,5/2-5,08 (sau echiv.)",TME / Conexelectronic,2,2.5,5.0
-A,Electronică,"J2,J7,J12",Conector JST XH 4 poli (soclu + mufă + pini),"2,5 mm",THT,B4B-XH-A + XHP-4,TME / Optimus Digital,3,1.2,3.6
-A,Electronică,"J5,J6,J8,J10,J11",Conector JST XH 3 poli (soclu + mufă + pini),"2,5 mm",THT,B3B-XH-A + XHP-3,TME / Optimus Digital,5,1.0,5.0
-A,Electronică,J9,Conector JST XH 6 poli,"2,5 mm",THT,B6B-XH-A + XHP-6,TME,1,1.5,1.5
-A,Electronică,—,Barete mamă pentru devkit și driver,2×22 + 2×8 (+1×2 DIAG),"2,54 mm",generic,Optimus Digital,1,6,6
-A,Electronică,PCB,"Placă PCB 2 straturi, 1,6 mm, 1 oz",≈ 120×90 mm,—,JLCPCB / PCBWay (lot 5–10 buc.),online,1,18,18
-A,Electronică,PCBA,Asamblare SMD la fabricant + test (cost / placă la 50 buc.),—,—,JLCPCB PCBA,online,1,45,45
-D,Siguranță,K1,"Releu 24 V DC, 2 contacte (NO) + soclu",8 A,plug-in,Finder 40.52.9.024.0000 + 95.85.3,TME / Conexelectronic,1,45,45
-P,Siguranță,K1,Releu de siguranță cu contacte ghidate forțat,"24 V DC, 2NO+2NC",PCB,Omron G7SA-2A2B DC24,TME,1,140,140
-D,Siguranță,S1,"Buton E-STOP ciupercă 40 mm, cu reținere, 1NC, în carcasă",22 mm,panou,LAY37-11ZS / XB2-ES542 + cutie,AliExpress / Conexelectronic,1,35,35
-P,Siguranță,S1,"Buton E-STOP (EN ISO 13850), carcasă galbenă, 2NC",22 mm,panou,Eaton M22-PVT + M22-K02 + M22-I1-Y,TME,1,160,160
-D,Comenzi,S2,"Buton CONFIRM iluminat NO, LED 24 V verde",22 mm,panou,LA38-11D / XB2-EW3361,AliExpress / Conexelectronic,1,18,18
-P,Comenzi,S2,"Buton CONFIRM iluminat NO, LED 24 V verde",22 mm,panou,Schneider XB5AW33B5,TME,1,95,95
-A,Comenzi,—,"Cutie pupitru (E-STOP + CONFIRM), 2 găuri 22 mm",IP65,—,Gainta / generic 2 posturi,TME / Conexelectronic,1,30,30
-A,Indicare,LED-uri,"Bandă/placă WS2812B, 3 LED",5 V,—,WS2812B 3 px,Optimus Digital,1,6,6
-D,Senzori,B1,"Senzor inductiv M12 NPN NO, 4 mm, 10–30 V (HOME)",Sn 4 mm,M12,LJ12A3-4-Z/BX,AliExpress / Optimus Digital,1,18,18
-P,Senzori,B1,"Senzor inductiv M12 NPN NO, conector M12 (HOME)","Sn 4 mm, repetabilitate ≤ 0,01 mm",M12,Omron E2B-M12KS04-M1-C1 + cablu M12,TME,1,160,160
-A,Senzori,B2,"Microîntrerupător cu rolă (LIMITĂ capăt), folosit pe NC",5 A,—,Omron V-156-1C25,TME,1,12,12
-A,Alimentare,PS1,"Sursă externă 24 V 2,5 A, SELV, CE, cablu IEC",60 W,desktop,Mean Well GST60A24-P1J,TME,1,125,125
-A,Alimentare,J1b,"Mufă panou DC 5,5/2,5 (pentru sursa desktop)",5 A,panou,Lumberg 1613 14,TME,1,8,8
-A,Cabluri,—,"Cablu motor ecranat 4×0,35 mm² (2 m) + mufă GX16-4",—,—,"LiYCY 4×0,34 + GX16-4",TME / Conexelectronic,1,30,30
-A,Cabluri,—,"Cablu senzori 3×0,25 mm² (3 m), cablu pupitru 6×0,25 (2 m)",—,—,LiYY,TME,1,25,25
-A,Carcasă,—,Cutie electronică ABS IP54 ≈ 160×110×70 + presetupe M16 (×5),IP54,—,Gainta G2108 / Kradex Z74,TME,1,55,55
-A,Carcasă,—,"Consumabile: papuci, tub termo, coliere, distanțiere M3",—,—,—,—,1,20,20
-A,Motor,M1,"Motor NEMA 17, 0,59 Nm, 2,0 A, ax 5 mm",48 mm,NEMA 17,17HS19-2004S1,StepperOnline / Bitmi,1,65,65
-A,Mecanică,—,"Profil aluminiu V-slot 2060, debitat 2200 mm",6063-T5,—,V-slot 20×60,Bitmi / AliExpress / ITEM local,1,140,140
-A,Mecanică,—,Placă sanie (gantry plate 20-80) + 4 roți V POM cu 625ZZ + distanțiere (2 excentrice),—,—,V-slot gantry kit,Bitmi / AliExpress,1,75,75
-A,Mecanică,—,"Curea GT2 10 mm cu inserție OȚEL, 5 m (necesar ≈ 4,6 m)",pas 2 mm,—,GT2-10 steel core,AliExpress / Bitmi,5,9,45
-A,Mecanică,—,"Fulie GT2 20T, lățime curea 10 mm, alezaj 5 mm, 2 șuruburi","Ø primitiv 12,73",—,GT2-20T-10-5,AliExpress / Bitmi,1,15,15
-A,Mecanică,—,"Rolă de întoarcere GT2 20T CU DINȚI, 10 mm, alezaj 5 mm, rulmenți",—,—,GT2-20T idler 10 mm,AliExpress / Bitmi,1,15,15
-A,Mecanică,—,Placă motor NEMA 17 pentru 2060 + placă capăt rolă cu tensionare (Al 5 mm),—,—,debitare laser / CNC,atelier local,1,70,70
-A,Mecanică,—,Cleme curea pe sanie (2 buc.),10 mm,—,belt clamp GT2-10,AliExpress / print 3D,1,10,10
-A,Mecanică,—,"Ansamblu flip-stop: cornier Al 40×40×4, ax Ø6 inox, pastilă de contact, șurub reglaj M6×0,75",—,—,execuție proprie,atelier local,1,45,45
-A,Mecanică,—,Țintă oțel pentru senzorul HOME + suport senzor M12,—,—,—,atelier local,1,10,10
-A,Mecanică,—,"Capac anti-praf curea: profil U PVC/Al 2,2 m + perie etanșare 2×2,2 m",—,—,—,Dedeman / AliExpress,1,70,70
-A,Mecanică,—,"Prindere pe masă/suport: 4 colțare 2060, piulițe T M5 ×30, șuruburi M5",—,—,—,Bitmi / AliExpress,1,40,40
-A,Mecanică,—,"Tampoane de capăt cauciuc (2), riglă autoadezivă 2 m (vizual)",—,—,—,Dedeman / AliExpress,1,25,25
-A,Documente,—,"Etichete avertizare (prindere mâini, tensiune), plăcuță marcaj, manual tipărit",—,—,—,tipografie,1,15,15
-O,Opțional,ENC,"Riglă magnetică DRO 5 µm, cap citire TTL A/B 5 V + bandă 2,2 m",5 µm/impuls x4,—,Ditron / Sino magnetic scale TTL,AliExpress,1,420,420
-O,Opțional,ENC-alt,"Alternativă: senzor AS5311 (placă adaptor) + bandă magnetică 2 mm/pereche poli 2,2 m","1,953 µm/numărare",—,ams AS5311-TS_EK_AB + MS10-20,TME / Mouser,1,520,520
-O,Opțional,—,"Lanț portcablu 10×15 mm, 1,2 m (doar cu encoder)",—,—,—,AliExpress,1,30,30
-O,Opțional,INT-A,"Releu de curent cu miez deschis autoalimentat, ieșire contact NO + adaptor „line splitter” certificat",1–50 A,—,Senva C-2320 / CR Magnetics CR9321 + splitter,online,1,260,260
-O,Opțional,INT-B,"Releu interfață 230 V AC pe șină DIN + cutie, montaj de electrician autorizat",6 kV izolație,DIN,Finder 38.51.0.240.0060 + 93.01,TME / Conexelectronic,1,85,85
+A,Electronică control,U4,Placă dezvoltare ESP32-S3,DevKitC-1 N8R8,modul,ESP32-S3-DevKitC-1-N8R8,Optimus Digital / TME / AliExpress,1,75,75
+A,Electronică control,U3,"Driver motor pas cu pas, UART","TMC2209 v1.3, R_sense 0,11 Ω",StepStick,BTT TMC2209 V1.3,AliExpress / Bitmi,1,35,35
+A,Electronică control,U1,Regulator buck 5 V 3 A,LM2596S-5.0,TO-263-5,LM2596S-5.0/NOPB,TME,1,9,9
+A,Electronică control,L1,Inductor de putere,"33 µH, 3 A",SMD 12×12,Bourns SRR1260-330M,TME,1,6,6
+A,Electronică control,D2,Diodă Schottky,40 V 3 A,SMA,SS34,TME,1,0.6,0.6
+A,Electronică control,Q1,P-MOSFET protecție polaritate,"-40 V, -50 A",TO-252,AOD4185,TME,1,3,3
+A,Electronică control,DZ1,Diodă Zener,12 V,SOD-123,BZT52C12,TME,1,0.3,0.3
+A,Electronică control,D1,TVS unidirecțional,"28 V, 600 W",SMB,SMBJ28A,TME,1,1.5,1.5
+A,Electronică control,F1,Siguranță lentă + suport PCB,"T 3,15 A 250 V",5×20,Littelfuse 0215003.15 + suport,TME / Conexelectronic,1,6,6
+A,Electronică control,F2,Siguranță resetabilă PTC,"0,3 A hold",1812,MF-MSMF030-2,TME,1,1.2,1.2
+A,Electronică control,F3,Siguranță resetabilă PTC,"0,1 A hold",1812,MF-MSMF010-2,TME,1,1.2,1.2
+A,Electronică control,F4,Siguranță resetabilă PTC,"0,2 A hold",1812,MF-MSMF020-2,TME,1,1.2,1.2
+A,Electronică control,F5,Siguranță resetabilă PTC (ieșire +5V spre display),"1,1 A hold / 2,2 A trip",1812,Littelfuse 1812L110/16DR,TME,1,2,2
+A,Electronică control,"C1,C12",Condensator electrolitic low-ESR,470 µF 35 V,Ø10 mm,Panasonic EEU-FR1V471,TME,2,2.5,5.0
+A,Electronică control,C13,Condensator electrolitic low-ESR,100 µF 35 V,"Ø6,3 mm",Panasonic EEU-FR1V101,TME,1,1.2,1.2
+A,Electronică control,C3,Condensator electrolitic,100 µF 50 V,Ø8 mm,EEU-FR1H101,TME,1,1.5,1.5
+A,Electronică control,C4,Condensator electrolitic low-ESR,220 µF 10 V,"Ø6,3 mm",EEU-FR1A221,TME,1,1.0,1.0
+A,Electronică control,"C2,C8,C14,C60,+decuplare",Condensator ceramic X7R,100 nF 50 V,0805,CL21B104KBCNNNC,TME,11,0.15,1.65
+A,Electronică control,"C11,C20,C23,C26",Condensator ceramic X7R,10 nF 50 V,0805,CL21B103KBANNNC,TME,4,0.15,0.6
+A,Electronică control,C40–C42,Condensator ceramic C0G,100 pF 50 V,0805,CL21C101JBANNNC,TME,3,0.15,0.45
+A,Electronică control,"R5,R6,R20,R23,R26","Rezistor 0,25 W","4,7 kΩ 1 %",1206,RC1206FR-074K7L,TME,5,0.1,0.5
+A,Electronică control,"R4,R7,R13,R21,R24,R27,R60",Rezistor,10 kΩ 1 %,0805,RC0805FR-0710KL,TME,7,0.08,0.56
+A,Electronică control,"R3,R9,R15,R30,R49",Rezistor,100 kΩ 1 %,0805,RC0805FR-07100KL,TME,5,0.08,0.4
+A,Electronică control,"R12,R22,R25,R28,R40–R42",Rezistor,1 kΩ 1 %,0805,RC0805FR-071KL,TME,7,0.08,0.56
+A,Electronică control,"R43,R44,R46–R48,R51",Rezistor pull-up,"4,7 kΩ 1 %",0805,RC0805FR-074K7L,TME,6,0.08,0.48
+A,Electronică control,"R14,R29,R50",Rezistor gate,100 Ω,0805,RC0805FR-07100RL,TME,3,0.08,0.24
+A,Electronică control,R45,Rezistor serie date LED,330 Ω,0805,RC0805FR-07330RL,TME,1,0.08,0.08
+A,Electronică control,R2,Rezistor gate Q1,47 kΩ,0805,RC0805FR-0747KL,TME,1,0.08,0.08
+A,Electronică control,"R61,R62",Rezistor polarizare RS485,680 Ω 1 %,0805,RC0805FR-07680RL,TME,2,0.08,0.16
+A,Electronică control,R63,Rezistor terminare RS485,120 Ω 1 %,0805,RC0805FR-07120RL,TME,1,0.08,0.08
+A,Electronică control,JP1,"Jumper terminare 120 Ω (baretă 2p 2,54 + jumper)",—,THT,generic,Optimus Digital,1,1,1
+A,Electronică control,U13,"Transceiver RS485 half-duplex 3,3 V",SP3485 / MAX3485,SOIC-8,SP3485EN-L/TR,TME,1,6,6
+A,Electronică control,D60,Protecție TVS linii RS485,SM712 (−7/+12 V),SOT-23,SM712-02HTG,TME,1,2,2
+A,Electronică control,U5–U8,Optocuplor,PC817C (CTR 200–400 %),DIP-4 / SMD-4,Sharp PC817X3NSZ9F,TME / Conexelectronic,4,0.8,3.2
+A,Electronică control,"D6,D20,D23,D26",Diodă semnal,1N4148W,SOD-123,1N4148W,TME,4,0.15,0.6
+A,Electronică control,D4,Diodă redresoare (flyback releu),1N4007,DO-41 / SMA,1N4007 / M7,TME,1,0.2,0.2
+A,Electronică control,D5,Diodă Schottky alimentare devkit,40 V 1 A,SMA,SS14,TME,1,0.4,0.4
+A,Electronică control,D40–D42,Protecție ESD linii encoder,5 V,SOD-323,PESD5V0S1BL,TME,3,0.6,1.8
+A,Electronică control,"Q3,Q4",N-MOSFET logic-level,"30 V 5,8 A",SOT-23,AO3400A,TME,2,0.5,1.0
+A,Electronică control,Q5,N-MOSFET semnal,"60 V 0,3 A",SOT-23,2N7002,TME,1,0.3,0.3
+A,Electronică control,U10,"Buffer triplu Schmitt, intrări 5 V tolerante",74LVC3G17,VSSOP-8,SN74LVC3G17DCUR,TME,1,2.5,2.5
+A,Electronică control,U12,"Buffer translatare 3,3→5 V",74AHCT1G125,SOT-23-5,SN74AHCT1G125DBVR,TME,1,1.5,1.5
+A,Electronică control,BZ1,Buzzer pasiv magnetic (pe placă),"5 V, 2,7 kHz, Ø12 mm",THT,CUI CEM-1203(42),TME / Optimus Digital,1,3,3
+A,Electronică control,LED1,LED verde POWER,verde,0805,LTST-C171GKT,TME,1,0.3,0.3
+A,Electronică control,"J1,J4",Bornă PCB cu șurub 2 poli,"5,08 mm",THT,"Phoenix MKDS 1,5/2-5,08 (sau echiv.)",TME / Conexelectronic,2,2.5,5.0
+A,Electronică control,J13,"Bornă PCB 5 poli cu mufă detașabilă (HMI: +5V, GND, SH, A, B)","3,5 mm",THT,"Phoenix MC 1,5/5-G-3,5 + MC 1,5/5-ST-3,5",TME,1,8,8
+A,Electronică control,"J2,J7,J12",Conector JST XH 4 poli (soclu + mufă + pini),"2,5 mm",THT,B4B-XH-A + XHP-4,TME / Optimus Digital,3,1.2,3.6
+A,Electronică control,"J5,J6,J10,J11",Conector JST XH 3 poli (soclu + mufă + pini),"2,5 mm",THT,B3B-XH-A + XHP-3,TME / Optimus Digital,4,1.0,4.0
+A,Electronică control,J9,Conector JST XH 6 poli,"2,5 mm",THT,B6B-XH-A + XHP-6,TME,1,1.5,1.5
+A,Electronică control,—,Barete mamă pentru devkit și driver,2×22 + 2×8 (+1×2 DIAG),"2,54 mm",generic,Optimus Digital,1,6,6
+A,Electronică control,PCB,"Placă PCB 2 straturi, 1,6 mm, 1 oz",≈ 120×100 mm,—,JLCPCB / PCBWay (lot 5–10 buc.),online,1,20,20
+A,Electronică control,PCBA,Asamblare SMD la fabricant + test (cost / placă la 50 buc.),—,—,JLCPCB PCBA,online,1,48,48
+A,Electronică control,PS1,"Sursă externă 24 V 2,5 A, SELV, CE, cablu IEC (se conectează doar în priză)",60 W,desktop,Mean Well GST60A24-P1J,TME,1,125,125
+D,"Siguranță, comenzi & senzori",K1,"Releu 24 V DC, 2 contacte (NO) + soclu",8 A,plug-in,Finder 40.52.9.024.0000 + 95.85.3,TME / Conexelectronic,1,45,45
+P,"Siguranță, comenzi & senzori",K1,Releu de siguranță cu contacte ghidate forțat,"24 V DC, 2NO+2NC",PCB,Omron G7SA-2A2B DC24,TME,1,140,140
+D,"Siguranță, comenzi & senzori",S1,"Buton E-STOP ciupercă 40 mm, cu reținere, 1NC",22 mm,panou,LAY37-11ZS / XB2-ES542,AliExpress / Conexelectronic,1,30,30
+P,"Siguranță, comenzi & senzori",S1,"Buton E-STOP (EN ISO 13850), 2NC",22 mm,panou,Eaton M22-PVT + M22-K02 + M22-I1-Y,TME,1,160,160
+D,"Siguranță, comenzi & senzori",S2,"Buton CONFIRM iluminat NO, LED 24 V verde",22 mm,panou,LA38-11D / XB2-EW3361,AliExpress / Conexelectronic,1,18,18
+P,"Siguranță, comenzi & senzori",S2,"Buton CONFIRM iluminat NO, LED 24 V verde",22 mm,panou,Schneider XB5AW33B5,TME,1,95,95
+A,"Siguranță, comenzi & senzori",LED-uri,"Bandă/placă WS2812B, 3 LED (în capacul cutiei)",5 V,—,WS2812B 3 px,Optimus Digital,1,6,6
+D,"Siguranță, comenzi & senzori",B1,"Senzor inductiv M12 NPN NO, 4 mm, 10–30 V (HOME)",Sn 4 mm,M12,LJ12A3-4-Z/BX,AliExpress / Optimus Digital,1,18,18
+P,"Siguranță, comenzi & senzori",B1,"Senzor inductiv M12 NPN NO, conector M12 (HOME)","Sn 4 mm, repetabilitate ≤ 0,01 mm",M12,Omron E2B-M12KS04-M1-C1 + cablu M12,TME,1,160,160
+A,"Siguranță, comenzi & senzori",B2,"Microîntrerupător cu rolă (LIMITĂ capăt), folosit pe NC",5 A,—,Omron V-156-1C25,TME,1,12,12
+A,Display HMI,HMI1,"Placă display Waveshare ESP32-S3-Touch-LCD-4.3 (4,3"" 800×480 IPS, touch capacitiv GT911, RS485 + CAN pe placă, ESP32-S3 N16R8)","5 V, ≈ 0,5 A","106×67,8 mm",Waveshare ESP32-S3-Touch-LCD-4.3 (SKU 25948),eMAG.ro / Waveshare / TME,1,245,245
+A,Display HMI,—,"Carcasă display 4,3"" (print 3D PETG/ASA sau cutie ABS cu decupaj 96×56), garnitură, presetupă M12, șuruburi M2,5",IP40 față,—,execuție proprie / Kradex,atelier local / TME,1,45,45
+A,Display HMI,—,"Braț articulat cu clemă de masă (0–60 mm) și prindere VESA 75 / M6, lungime 300–400 mm",—,—,suport tabletă / monitor mic,eMAG / AliExpress / Dedeman,1,65,65
+A,Display HMI,—,Cablu USB-C tată cu capete libere (pigtail) pentru intrarea 5 V a display-ului — vezi DISPLAY.md §4 (de verificat pe placa reală),"2 × 0,5 mm²",—,USB-C pigtail 5 V,Optimus Digital / AliExpress,1,12,12
+A,Motor & transmisie,M1,"Motor NEMA 17, 0,59 Nm, 2,0 A, ax 5 mm",48 mm,NEMA 17,17HS19-2004S1,StepperOnline / Bitmi,1,65,65
+A,Motor & transmisie,—,"Curea GT2 10 mm cu inserție OȚEL, 5 m (necesar ≈ 4,53 m)",pas 2 mm,—,GT2-10 steel core,AliExpress / Bitmi,5,9,45
+A,Motor & transmisie,—,"Fulie GT2 20T, lățime curea 10 mm, alezaj 5 mm, 2 șuruburi","Ø primitiv 12,73",—,GT2-20T-10-5,AliExpress / Bitmi,1,15,15
+A,Motor & transmisie,—,"Rolă de întoarcere GT2 20T CU DINȚI, 10 mm, alezaj 5 mm, rulmenți",—,—,GT2-20T idler 10 mm,AliExpress / Bitmi,1,15,15
+A,Motor & transmisie,—,"Placă motor NEMA 17 pentru 2060 + placă capăt rolă cu tensionare (Al 5 mm), găuri simetrice (montaj stânga/dreapta)",—,—,debitare laser / CNC,atelier local,1,70,70
+A,Motor & transmisie,—,Cleme curea pe sanie (2 buc.),10 mm,—,belt clamp GT2-10,AliExpress / print 3D,1,10,10
+A,Mecanică & montaj universal,—,"Profil aluminiu V-slot 2060, 2200 mm",6063-T5,—,V-slot 20×60,Bitmi / AliExpress / ITEM local,1,140,140
+A,Mecanică & montaj universal,—,Placă sanie (gantry plate 20-80) + 4 roți V POM cu 625ZZ + distanțiere (2 excentrice),—,—,V-slot gantry kit,Bitmi / AliExpress,1,75,75
+A,Mecanică & montaj universal,—,"Flip-stop reversibil (st./dr.): cornier Al 40×40×4, ax Ø6 inox, bilă cu arc (2 poziții), paletă culisantă 0–150 mm, pastilă reglaj M6×0,75",—,—,execuție proprie,atelier local,1,55,55
+A,Mecanică & montaj universal,—,Țintă oțel pentru senzorul HOME + suport senzor M12 cu fantă,—,—,—,atelier local,1,10,10
+A,Mecanică & montaj universal,—,"Capac anti-praf curea: profil U PVC/Al 2,2 m + perie etanșare 2×2,2 m",—,—,—,Dedeman / AliExpress,1,70,70
+A,Mecanică & montaj universal,—,"Fixare profil 2060 pe grinda suport: piulițe T M5, șuruburi M5×12, șaibe de calare 0,1/0,2/0,5 mm",—,—,—,Bitmi / AliExpress,1,52,52
+A,Mecanică & montaj universal,—,"Tampoane de capăt cauciuc (2), riglă autoadezivă (vizual)",—,—,—,Dedeman / AliExpress,1,26,26
+A,Mecanică & montaj universal,MU1,"Bridă universală de prindere pe masa/aripa fierăstrăului: cornier oțel 5 mm cu fante (±30 mm orizontal, ±20 mm vertical) + menghină M10 cu talpă rotativă (deschidere 10–60 mm)",zincat,—,execuție proprie (debitare laser),atelier local / Dedeman (menghine),2,60,120
+A,Mecanică & montaj universal,MU2,"Grindă suport: țeavă rectangulară oțel 80×40×2 zincată, 2,2 m, cu găuri pentru piulițele T",S235,—,țeavă 80×40×2,Dedeman / depozit metalurgic,1,55,55
+A,Mecanică & montaj universal,MU3,"Picior telescopic reglabil 750–1000 mm: țeavă 40×40×2 în 50×50×2, bolț Ø8 (găuri la 25 mm), placă cap cu fante ±20 mm, talpă T 500 mm",oțel vopsit,—,execuție proprie,atelier local,2,95,190
+A,Mecanică & montaj universal,MU4,"Talpă de nivelare articulată M10×60, Ø50, anti-alunecare",±20 mm reglaj fin,—,talpă nivelare M10,Dedeman / Bitmi,4,12,48
+A,Mecanică & montaj universal,MU5,"Masă de sprijin a piesei (prelungire): bandă PAL melaminat / MDF 18 mm × 200 mm × 2,2 m + cant",—,—,debitare la magazin,Dedeman / Hornbach,1,44,44
+A,Cabluri & conectori,J1b,"Mufă panou DC 5,5/2,5 (intrare 24 V în cutie)",5 A,panou,Lumberg 1613 14,TME,1,8,8
+A,Cabluri & conectori,—,"Cablu motor ecranat 4×0,34 mm² (2 m) + mufă panou GX16-4 (tată + mamă)",—,—,"LiYCY 4×0,34 + GX16-4",TME / Conexelectronic,1,30,30
+A,Cabluri & conectori,—,"Cablu senzori 3×0,25 mm² (3 m HOME + 2,7 m LIMITĂ), cablu pupitru 6×0,25 (2 m)",—,—,LiYY,TME,1,31,31
+A,Cabluri & conectori,—,"Cablu HMI ecranat 2×2×0,5 mm², perechi torsadate (A/B + 5V/GND), 3 m (max. 5 m)",LiYCY-TP,—,"LAPP UNITRONIC LiYCY (TP) 2×2×0,5",TME / Conexelectronic,3,9,27
+A,Cabluri & conectori,—,"Papuci (ferule) izolați 0,25 / 0,5 / 0,75 mm², set 100 buc. + clește",—,—,set ferule,Dedeman / TME,1,25,25
+A,Cabluri & conectori,—,Marcaje fire (inele numerotate W01…W60) + tub termocontractabil 3/6 mm,—,—,—,AliExpress / TME,1,20,20
+A,Cabluri & conectori,—,Presetupe M16 (×6) și M12 (×2) cu contrapiuliță,IP68,—,LAPP SKINTOP,TME,1,30,30
+A,Cabluri & conectori,—,"Fir liţat 0,25 mm², 0,5 m din fiecare culoare: galben (W36), negru (W18 W37), roșu (W27 W35)","0,25 mm²",—,H05V-K / LiY,Dedeman / Conexelectronic / TME,1.5,1.0,1.5
+A,Cabluri & conectori,—,"Fir liţat 0,34 mm², 0,5 m din fiecare culoare: albastru (W13), negru (W10), roșu (W12), verde (W11)","0,34 mm²",—,H05V-K / LiY,Dedeman / Conexelectronic / TME,2.0,1.2,2.4
+A,Cabluri & conectori,—,"Fir liţat 0,75 mm², 0,5 m din fiecare culoare: negru (W07), roșu (W06)","0,75 mm²",—,H05V-K / LiY,Dedeman / Conexelectronic / TME,1.0,2.0,2.0
+A,Carcase & documente,—,"Cutie electronică ABS IP54 ≈ 160×110×70 (cu găuri pentru GX16, DC, presetupe)",IP54,—,Gainta G2108 / Kradex Z74,TME,1,45,45
+A,Carcase & documente,—,"Cutie pupitru (E-STOP + CONFIRM), 2 găuri 22 mm, cu clemă",IP65,—,Gainta / generic 2 posturi,TME / Conexelectronic,1,30,30
+A,Carcase & documente,—,"Consumabile: coliere, distanțiere M3, șuruburi",—,—,—,—,1,15,15
+A,Carcase & documente,—,"Etichete avertizare (prindere mâini), plăcuță marcaj, manual tipărit",—,—,—,tipografie,1,15,15
+O,Opțional,ENC,"Riglă magnetică DRO 5 µm, cap citire TTL A/B 5 V + bandă 2,2 m (recomandat la 3000 mm)",5 µm/impuls x4,—,Ditron / Sino magnetic scale TTL,AliExpress,1,421,421
+O,Opțional,ENC-alt,"Alternativă: senzor AS5311 (placă adaptor) + bandă magnetică 2 mm/pereche poli 2,2 m","1,953 µm/numărare",—,ams AS5311-TS_EK_AB + MS10-20,TME / Mouser,1,522,522
+O,Opțional,—,"Lanț portcablu 10×15 mm, jumătate din cursă (doar cu encoder)",—,—,—,AliExpress,1,28,28
 O,Opțional,B3,Sondă temperatură DS18B20 (compensare termică),—,—,DS18B20 capsulat,Optimus Digital,1,10,10
-O,Opțional,DISP,Display tactil I²C/SPI (alternativă la telefon) – vezi app,—,—,"ex. 2,8"" / OLED 1,3""",Optimus Digital,1,60,60
+O,Opțional,—,Prelungitor cablu motor 3 m (montaj cu motorul la capătul îndepărtat de pânză),"4×0,34 ecranat",—,LiYCY + GX16-4,TME,1,30,30
+O,Opțional,U1-mod,"Modul buck LM2596 reglabil cu radiator (doar pentru placă realizată acasă, în locul U1/L1/D2/C3/C4)","ieșire reglată 5,10 V",modul,LM2596 DC-DC module,Optimus Digital / Bitmi,1,12,12
+O,Opțional,PS1-B,Alimentare varianta B: sursă LRS-75-24 cu borne + modul IEC C14 cu siguranță și întrerupător + cutie — DOAR ELECTRICIAN AUTORIZAT,75 W,—,Mean Well LRS-75-24 + Schurter KD,TME,1,140,140

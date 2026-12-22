@@ -258,7 +258,7 @@ class Sheet:
             self.text(x, y + i * lh, s, size, col=col, weight="bold" if (bold_first and i == 0) else "normal")
 
     # ---------- cadru, zone, cartuș ----------
-    def frame(self, title, sheet, nsheets, rev="A", date="", fname=""):
+    def frame(self, title, sheet, nsheets, rev="A", date="", fname="", sub="Placă control OD-CTRL", gen="tools/gen_schematic.py"):
         W, H = self.w, self.h
         m = 20
         self.rect(m, m, W - 2 * m, H - 2 * m, sw=2.2)
@@ -293,14 +293,14 @@ class Sheet:
         for xx in (tx + 105, tx + 210, tx + 315):
             self.line(xx, ty + 70, xx, ty + 95, w=1)
         self.text(tx + 10, ty + 23, "OPRITOR DIGITAL", 17, weight="bold", col="#14365c")
-        self.text(tx + tw - 10, ty + 23, "Placă control OD-CTRL", 11, "end", col=BLOCK)
+        self.text(tx + tw - 10, ty + 23, sub, 11, "end", col=BLOCK)
         self.text(tx + 10, ty + 57, title, 13, weight="bold")
         heads = [("Foaia", f"{sheet} / {nsheets}"), ("Revizia", rev), ("Data", date), ("Format", "A3")]
         for i, (k, v) in enumerate(heads):
             self.text(tx + 6 + i * 105, ty + 80, k, 8, col=BLOCK)
             self.text(tx + 60 + i * 105, ty + 92, v, 11, "middle", weight="bold")
         self.text(tx + 6, ty + 111, f"Fișier: {fname}", 9, col=BLOCK)
-        self.text(tx + tw - 6, ty + 111, "generat de tools/gen_schematic.py", 9, "end", col=BLOCK)
+        self.text(tx + tw - 6, ty + 111, f"generat de {gen}", 9, "end", col=BLOCK)
         return (tx, ty, tw, th)
 
     def svg(self):

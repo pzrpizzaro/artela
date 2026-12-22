@@ -1,0 +1,47 @@
+Fir,Pas,Circuit,De_la_componenta,De_la_pin,La_componenta,La_pin,Culoare,Sectiune_mm2,AWG,Lungime_m,Tip,Terminatie_de_la,Terminatie_la,Nota
+W01,1,230 V faza,Modul IEC C14,L,Sursa LRS-75-24,L,maro,0.75,AWG 18,0.15,fir-opt,"ferulă 0,75","ferulă 0,75","doar varianta B, electrician"
+W02,1,230 V nul,Modul IEC C14,N,Sursa LRS-75-24,N,albastru,0.75,AWG 18,0.15,fir-opt,"ferulă 0,75","ferulă 0,75","doar varianta B, electrician"
+W03,1,împământare,Modul IEC C14,PE,Sursa LRS-75-24,PE (FG),verde-galben,0.75,AWG 18,0.15,fir-opt,"ferulă 0,75","ferulă 0,75","doar varianta B, electrician"
+W04,1,+24 V,Sursa LRS-75-24,+V,"Mufă DC tată 5,5/2,5",centru (+),roșu,0.75,AWG 18,1.5,fir-opt,"ferulă 0,75",lipit,la varianta A acest cablu vine montat pe sursă
+W05,1,0 V,Sursa LRS-75-24,−V,"Mufă DC tată 5,5/2,5",manta (−),negru,0.75,AWG 18,1.5,fir-opt,"ferulă 0,75",lipit,la varianta A acest cablu vine montat pe sursă
+W06,2,+24 V intrare,Mufă panou J1b,+ (pin central),Placa J1,1 +24V,roșu,0.75,AWG 18,0.15,fir,papuc lipit,"ferulă 0,75",
+W07,2,0 V intrare,Mufă panou J1b,− (manta),Placa J1,2 0V,negru,0.75,AWG 18,0.15,fir,papuc lipit,"ferulă 0,75",
+W08,3,lanț E-STOP,Placa J4,1 ES+,E-STOP S1,11 (NC),alb,0.25,AWG 24,2.0,cablu,"ferulă 0,25","ferulă 0,25","cablu pupitru 6×0,25, miez alb"
+W09,3,lanț E-STOP,Placa J4,2 ES−,E-STOP S1,12 (NC),maro,0.25,AWG 24,2.0,cablu,"ferulă 0,25","ferulă 0,25","cablu pupitru 6×0,25, miez maro"
+W10,7,motor A+,Placa J2,1 A1,Mufă panou GX16-4,1,negru,0.34,AWG 22,0.15,fir,pin XH crimpat,lipit în GX16,
+W11,7,motor A−,Placa J2,2 A2,Mufă panou GX16-4,2,verde,0.34,AWG 22,0.15,fir,pin XH crimpat,lipit în GX16,
+W12,7,motor B+,Placa J2,3 B1,Mufă panou GX16-4,3,roșu,0.34,AWG 22,0.15,fir,pin XH crimpat,lipit în GX16,
+W13,7,motor B−,Placa J2,4 B2,Mufă panou GX16-4,4,albastru,0.34,AWG 22,0.15,fir,pin XH crimpat,lipit în GX16,
+W14,7,motor A+,Mufă cablu GX16-4,1,Fir motor,negru (A+),alb,0.34,AWG 22,2.0,cablu,lipit în GX16,lipit + termo,"cablu LiYCY 4×0,34, miez alb"
+W15,7,motor A−,Mufă cablu GX16-4,2,Fir motor,verde (A−),maro,0.34,AWG 22,2.0,cablu,lipit în GX16,lipit + termo,miez maro
+W16,7,motor B+,Mufă cablu GX16-4,3,Fir motor,roșu (B+),verde,0.34,AWG 22,2.0,cablu,lipit în GX16,lipit + termo,miez verde
+W17,7,motor B−,Mufă cablu GX16-4,4,Fir motor,albastru (B−),galben,0.34,AWG 22,2.0,cablu,lipit în GX16,lipit + termo,miez galben
+W18,7,ecran motor,Mufă panou GX16-4,papuc ecran,Placa,GND (papuc M3 lângă J2),tresă,0.25,AWG 24,0.15,fir,papuc M3,papuc M3,ecranul doar la placă; la motor se taie și se izolează
+W19,8,HOME +24 V,Placa J5,1 +24V,Senzor HOME M12,maro (BN),maro,0.25,AWG 24,1.0,senzor,pin XH crimpat,cablul senzorului,cablul propriu al senzorului (scurtat)
+W20,8,HOME semnal,Placa J5,2 OUT,Senzor HOME M12,negru (BK),negru,0.25,AWG 24,1.0,senzor,pin XH crimpat,cablul senzorului,
+W21,8,HOME 0 V,Placa J5,3 0V,Senzor HOME M12,albastru (BU),albastru,0.25,AWG 24,1.0,senzor,pin XH crimpat,cablul senzorului,
+W22,9,LIMITĂ COM,Placa J6,1 +24V,Limitator B2,COM,maro,0.25,AWG 24,2.7,cablu,pin XH crimpat,"papuc fast-on 2,8 / lipit","cablu 3×0,25; lungime = profil + 0,5 m"
+W23,9,LIMITĂ NC,Placa J6,2 SW_RET,Limitator B2,NC,alb,0.25,AWG 24,2.7,cablu,pin XH crimpat,"papuc fast-on 2,8 / lipit","pe NC, NU pe NO! Al 3-lea miez (verde) rămâne izolat"
+W24,10,CONFIRM +24 V,Placa J7,1 +24V,Buton CONFIRM S2,13 (NO),verde,0.25,AWG 24,2.0,cablu,pin XH crimpat,"ferulă 0,25","cablu pupitru, miez verde"
+W25,10,CONFIRM semnal,Placa J7,2 BTN,Buton CONFIRM S2,14 (NO),galben,0.25,AWG 24,2.0,cablu,pin XH crimpat,"ferulă 0,25",miez galben
+W26,10,LED buton −,Placa J7,3 LED−,Buton CONFIRM S2,X2 (−),gri,0.25,AWG 24,2.0,cablu,pin XH crimpat,"ferulă 0,25",miez gri; miezul roz rămâne rezervă
+W27,10,punte LED +,Buton CONFIRM S2,13,Buton CONFIRM S2,X1 (+),roșu,0.25,AWG 24,0.06,fir,ferulă dublă,"ferulă 0,25",punte în spatele butonului
+W28,11,+5 V display,Placa J13,1 +5V,Îmbinare S+ (pigtail roșu),—,verde,0.5,AWG 20,3.0,cablu,"ferulă 0,5",lipit + termo,"cablu HMI 2×2×0,5, perechea 2, miez verde"
+W29,11,GND display,Placa J13,2 GND,Îmbinare S− (pigtail negru),—,galben,0.5,AWG 20,3.0,cablu,"ferulă 0,5",lipit + termo,"perechea 2, miez galben"
+W30,11,ecran RS485,Placa J13,3 SH,Cablu HMI,tresa (ecran),tresă,0.25,AWG 24,0.1,cablu,"ferulă 0,25",tresă răsucită,ecranul DOAR la controler; la display se taie
+W31,11,RS485 A,Placa J13,4 A,Display HMI,RS485 A,alb,0.5,AWG 20,3.0,cablu,"ferulă 0,5","ferulă 0,5","perechea 1, miez alb (torsadat cu B)"
+W32,11,RS485 B,Placa J13,5 B,Display HMI,RS485 B,maro,0.5,AWG 20,3.0,cablu,"ferulă 0,5","ferulă 0,5","perechea 1, miez maro"
+W33,11,+5 V display,Îmbinare S+,—,Display HMI,USB-C VBUS,roșu,0.5,AWG 20,0.2,pigtail,lipit + termo,mufă USB-C,"pigtail USB-C (de verificat pe placa reală, DISPLAY.md §4)"
+W34,11,GND display,Îmbinare S−,—,Display HMI,USB-C GND,negru,0.5,AWG 20,0.2,pigtail,lipit + termo,mufă USB-C,pigtail USB-C
+W35,12,LED +5 V,Placa J10,1 +5V,Bandă WS2812B,5V,roșu,0.25,AWG 24,0.15,fir,pin XH crimpat,lipit,săgeata benzii dinspre placă
+W36,12,LED date,Placa J10,2 DIN,Bandă WS2812B,DIN,galben,0.25,AWG 24,0.15,fir,pin XH crimpat,lipit,
+W37,12,LED 0 V,Placa J10,3 0V,Bandă WS2812B,GND,negru,0.25,AWG 24,0.15,fir,pin XH crimpat,lipit,
+W38,13,encoder +5 V,Placa J9,1 +5V,Cap encoder,+5V,roșu,0.14,AWG 26,1.5,senzor,pin XH crimpat,cablul encoderului,OPȚIONAL; culorile diferă după producător — verificați fișa
+W39,13,encoder 0 V,Placa J9,2 0V,Cap encoder,0V,negru,0.14,AWG 26,1.5,senzor,pin XH crimpat,cablul encoderului,opțional
+W40,13,encoder A,Placa J9,3 A,Cap encoder,A,verde,0.14,AWG 26,1.5,senzor,pin XH crimpat,cablul encoderului,opțional
+W41,13,encoder B,Placa J9,4 B,Cap encoder,B,alb,0.14,AWG 26,1.5,senzor,pin XH crimpat,cablul encoderului,opțional
+W42,13,encoder Z,Placa J9,5 Z,Cap encoder,Z,galben,0.14,AWG 26,1.5,senzor,pin XH crimpat,cablul encoderului,opțional
+W43,13,encoder ecran,Placa J9,6 SH,Cap encoder,ecran,tresă,0.14,AWG 26,1.5,senzor,pin XH crimpat,—,opțional; ecranul doar la placă
+W44,13,DS18B20 +3V3,Placa J11,1 +3V3,Sondă DS18B20,VDD,roșu,0.14,AWG 26,0.5,senzor,pin XH crimpat,cablul sondei,opțional
+W45,13,DS18B20 date,Placa J11,2 DQ,Sondă DS18B20,DQ,galben,0.14,AWG 26,0.5,senzor,pin XH crimpat,cablul sondei,opțional
+W46,13,DS18B20 0 V,Placa J11,3 0V,Sondă DS18B20,GND,negru,0.14,AWG 26,0.5,senzor,pin XH crimpat,cablul sondei,opțional

@@ -164,7 +164,7 @@ cu encoder ±0,05–0,08 mm, plus detectarea oricărei abateri > `maxFollowingEr
 - I_LED = (24 − 1,2 V)/4,7 kΩ = **4,9 mA** (P_R = 0,11 W ⇒ 1206 de 0,25 W). PC817C CTR ≥ 100 % ⇒ I_C ≥ 4,9 mA ≫ 0,33 mA cerut de pull-up-ul de 10 kΩ
   ⇒ saturație sigură chiar la CTR degradat 50 % după 10 ani.
 - Prag de comutare: ≈ 2–3 V la intrare (LED-ul conduce de la ~1,1 V, iar CTR-ul mare saturează ieșirea de la I_LED ≈ 0,2 mA). Pentru conformitate strictă
-  IEC 61131-2 tip 1 (OFF sub 5 V) se poate adăuga în revizia B un zener de 5,1 V în serie cu R20/R23/R26/R31; în aplicația de față nu e necesar.
+  IEC 61131-2 tip 1 (OFF sub 5 V) se poate adăuga în revizia B un zener de 5,1 V în serie cu R20/R23/R26 (și rezistența de intrare a canalului E-STOP); în aplicația de față nu e necesar.
 - Curentul de scurgere al senzorului NPN în stare OFF (< 0,1 mA) produce I_C < 0,05 mA ⇒ cădere < 0,5 V pe 10 kΩ ⇒ citit corect HIGH.
 - Timp de răspuns: PC817 t_off ≈ 20 µs + RC 10 kΩ·10 nF = 0,1 ms ⇒ la homing cu 2 mm/s întârzierea echivalentă = **0,2 µm** (neglijabil);
   la 40 mm/s = 4 µm. Firmware: homing în două treceri (rapid 40 mm/s, retragere 3 mm, lent 2 mm/s).
@@ -177,11 +177,18 @@ cu encoder ±0,05–0,08 mm, plus detectarea oricărei abateri > `maxFollowingEr
 | ESP32-S3 (Wi-Fi AP) prin LDO devkit | +5V | 0,5 W | 1,8 W (350 mA vârfuri Wi-Fi) |
 | 3× WS2812B (limitat soft la 30 % luminozitate) | +5V | 0,1 W | 0,9 W |
 | Encoder + buffere + buzzer | +5V | 0,2 W | 0,4 W |
+| **Display HMI Waveshare 4,3" (ESP32-S3 + LCD 800×480, iluminare 100 %)** prin J13 / F5 *(estimare, de măsurat pe placa reală)* | +5V_HMI | 2,5 W / 0,5 A | 4,5 W / 0,9 A |
+| SP3485 + polarizare RS485 (680 Ω) | +3V3 | 0,02 W | 0,05 W |
 | Convertor LM2596 (η ≈ 80 %) — pierderi | — | 0,2 W | 0,8 W |
-| Optocuploare (5 × 4,9 mA) + K1 (≈ 20 mA) + senzor (10 mA) + LED buton (20 mA) | +24V_IO | 1,7 W / 0,07 A | 2,3 W / 0,1 A |
-| **Total intrare 24 V** | | **≈ 7 W / 0,3 A** | **≈ 16 W / 0,7 A** |
+| Optocuploare (4 × 4,9 mA) + K1 (≈ 20 mA) + senzor (10 mA) + LED buton (20 mA) | +24V_IO | 1,7 W / 0,07 A | 2,3 W / 0,1 A |
+| **Total intrare 24 V** | | **≈ 10 W / 0,45 A** | **≈ 22 W / 0,95 A** |
 
-- **Sursa**: 24 V / 2,5 A (60 W) ⇒ rezervă 3,5× pentru vârfuri și încărcarea condensatoarelor (1,04 mF total).
+- **Convertorul 5 V** (LM2596, 3 A): +5V total ≈ 0,75 A tipic / 1,9 A vârf (devkit + LED-uri + encoder + display HMI) ⇒ rezervă 1,6× la vârf;
+  pierderi ≈ 1,5 W tipic ⇒ TO-263 pe 6 cm² de cupru (≤ 60 °C). Modulul LM2596 din kit: cu radiator, reglat la **5,10 V**.
+- **F5 = PTC 1,1 A** (1812L110, declanșare 2,2 A) pe ieșirea +5V spre J13: un scurtcircuit pe cablul display-ului nu oprește controlerul.
+- **Cădere pe cablul HMI**: 2 × 5 m × 0,039 Ω/m (0,5 mm²) × 0,9 A = **0,35 V** ⇒ la display ≥ 4,75 V (5,10 − 0,35). Cu 0,25 mm²: 0,7 V — prea mult;
+  de aceea perechea de alimentare din cablul HMI este de **0,5 mm²** (sau două fire de 0,25 mm² în paralel), lungime maximă 5 m.
+- **Sursa**: 24 V / 2,5 A (60 W) ⇒ rezervă 2,6× pentru vârfuri și încărcarea condensatoarelor (1,04 mF total).
 - **F1 = T 3,15 A** (lentă): > 2× curentul de vârf (0,7 A), tolerează curentul de pornire, protejează cablajul de 0,5 mm² și placa la scurtcircuit
   dacă se folosește o sursă mai mare decât cea recomandată. Conductoare alimentare ≥ 0,5 mm²; motor 4 × 0,34 mm² ecranat.
 - **F2 = PTC 0,3 A** pe +24V_IO: senzorii și butoanele ies din carcasă — un scurtcircuit pe cablul unui senzor nu oprește placa.
@@ -191,3 +198,28 @@ cu encoder ±0,05–0,08 mm, plus detectarea oricărei abateri > `maxFollowingEr
   În realitate o mare parte se disipă în bobinaj și frecare; Q1 (P-MOSFET) conduce în ambele sensuri, deci și condensatoarele sursei absorb. **Nu montați diodă serie în locul lui Q1.**
 - **VIN_SENSE**: Vadc = Vin/11 ⇒ 24 V → 2,18 V; domeniu util până la ≈ 34 V (ADC 11 dB).
 - **Reglaj sursă**: 24,0 V. Nu ridicați trimmer-ul sursei peste 24,5 V (TMC2209 VM max absolut 29 V; D1 SMBJ28A începe să conducă la 31 V și protejează doar la supratensiuni tranzitorii).
+
+## 8. Variante de lungime a șinei: 1000 / 1500 / 2000 / 3000 mm
+
+Același motor, aceeași curea GT2 10 mm cu oțel, aceeași sanie; se schimbă doar profilul, cureaua și capacul (MECANICA §3.7).
+Reproducere: `python3 hardware/tools/calcule.py` (funcția `variant_table`). Rigiditatea este calculată la **capătul cursei** (cazul cel mai defavorabil).
+
+| Cursă utilă | Profil | Curea necesară (se cumpără) | k la capăt [N/mm] | Deplasare la 10 N | f ramură liberă 25 / 30 N | Săgeată ramură liberă la 25 N | Precizie RSS ±5 K | RSS cu DS18B20 (±1 K) | RSS cu encoder AS5311 |
+|---:|---:|---|---:|---:|---|---:|---:|---:|---:|
+| 1000 | 1200 | 2,53 m (3 m) | 92,6 | 0,11 mm | 18,3 / 20,0 Hz | 0,9 mm | **±0,09 mm** | ±0,07 mm | ±0,06 mm |
+| 1500 | 1700 | 3,53 m (4 m) | 71,6 | 0,14 mm | 12,9 / 14,1 Hz | 1,8 mm | **±0,12 mm** | ±0,08 mm | ±0,06 mm |
+| **2000** | **2200** | **4,53 m (5 m)** | **58,5** | **0,17 mm** | **10,0 / 10,9 Hz** | **3,1 mm** | **±0,15 mm** | **±0,10 mm** | **±0,07 mm** |
+| 3000 | 3200 (2 × 1600 îmbinat) | 6,53 m (7 m) | 42,8 | 0,23 mm | 6,9 / 7,5 Hz | 6,5 mm (4,7 mm la 35 N) | **±0,22 mm** | ±0,13 mm | **±0,10 mm** |
+
+Ipoteze: neuniformitatea pasului curelei după calibrare liniară crește proporțional cu lungimea (±0,075 mm la 2 m, minim ±0,04 mm);
+dilatarea curelei 11,5·10⁻⁶/K × L; frecare variabilă ±1,5 N / k; la 3000 mm se adaugă ±0,02 mm pentru îmbinarea profilului
+(treaptă ≤ 0,05 mm, roțile trec peste ea; vezi MECANICA §3.7). Săgeata ramurii libere: f = μ·g·L²/(8·T).
+
+Concluzii:
+- **Alungirea curelei crește cu lungimea**: rigiditatea la capăt scade de la 93 N/mm (1 m) la 43 N/mm (3 m) — la aceeași împingere de 10 N
+  deplasarea crește de ~2,2×. Apropierea finală dintr-o singură direcție (`approachDir`) și împingerea ușoară a piesei devin mai importante pe șinele lungi.
+- **Termic**: la 3 m, ±5 K înseamnă ±0,17 mm doar din dilatare ⇒ fără compensare, ținta ±0,1 mm nu se poate atinge.
+- **Recomandare pentru 3000 mm: encoder liniar obligatoriu în varianta „produs” (recomandat ferm în kit)** + DS18B20; pretensionare 30–35 N;
+  ramura de retur se sprijină pe banda de alunecare PTFE din canalul superior (săgeata de 5–6 mm ar atinge altfel fața profilului); cursa completă ≈ 12,3 s la 250 mm/s.
+- 1000 și 1500 mm ating ±0,1 mm fără encoder (cu compensare termică); 2000 mm atinge ±0,1 mm cu DS18B20 (§4).
+- Firmware/app: `maxPos` diferă pe variantă (≈ 1130 / 1630 / 2130 / 3130 mm la A = 100 mm); valorile se setează la calibrare (MECANICA §6).

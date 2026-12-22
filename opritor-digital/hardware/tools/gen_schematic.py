@@ -113,7 +113,8 @@ def sheet1():
                       "de 24 V + vârfuri).",
                       "Variantă PRODUS: același circuit pe PCB",
                       "(sau TPS54360 / LMR51430 pentru eficiență).",
-                      "Ieșire max 3 A; consum real ≈ 0,6 A (vezi CALCULE §7)."], 9.5, "#333", 14)
+                      "Ieșire max 3 A; consum ≈ 0,75 A tipic, 1,9 A vârf",
+                      "cu display-ul HMI pe J13 (vezi CALCULE §7)."], 9.5, "#333", 14)
 
     # ---------------- Bloc 3: tabel șine ----------------
     s.block(1180, 60, 380, 400, "3. ȘINE DE ALIMENTARE", "zona A6–A8")
@@ -121,7 +122,8 @@ def sheet1():
             ("+24V_P", "J1 → F1 → Q1", "0,5 A / 2,0 A"),
             ("+24V_MOT", "+24V_P → K1-A (E-STOP)", "0,4 A / 1,5 A"),
             ("+24V_IO", "+24V_P → F2 PTC", "40 mA / 300 mA"),
-            ("+5V", "U1 LM2596", "250 mA / 1 A"),
+            ("+5V", "U1 LM2596 (3 A)", "0,75 A / 1,9 A"),
+            ("+5V_HMI", "+5V → F5 → J13", "0,5 A / 0,9 A"),
             ("+5V_DK", "+5V → D5 (foaia 2)", "200 mA / 500 mA"),
             ("+3V3", "LDO devkit (din +5V_DK)", "150 mA / 500 mA*"),
             ("GND", "comun (o singură stea", "lângă C1)")]
@@ -358,7 +360,7 @@ def sheet2():
     s.frame("Microcontroler ESP32-S3, intrări, encoder, indicatoare", 2, 2, REV, DATE, "schema-2.svg")
 
     # ---------------- Bloc 6: intrări 24 V ----------------
-    s.block(50, 60, 620, 1000, "6. INTRĂRI 24 V IZOLATE GALVANIC (PC817)", "zona A1–F3")
+    s.block(50, 60, 620, 730, "6. INTRĂRI 24 V IZOLATE GALVANIC (PC817)", "zona A1–D3")
 
     # HOME — senzor inductiv NPN NO
     j5 = opto_channel(s, 70, 120, "J5", "M12 A 3p / XH-3", [("1", "+24V BN"), ("2", "OUT BK"), ("3", "0V BU")], "2",
@@ -394,20 +396,55 @@ def sheet2():
     s.gnd(*rpd[1])
     s.text(582, y + 225, f"GPIO{PIN['CONFIRM_LED']}, PWM", 9, col=BLOCK)
 
-    # SAW_INTERLOCK — de la modul izolat
-    y = 810
-    j8 = opto_channel(s, 70, y, "J8", "XH-3", [("1", "+24V"), ("2", "INT_RET"), ("3", "0V")], "2",
-                      ("R31", "D31", "U9", "R32", "C31", "R33"), "SAW_INTERLOCK",
-                      note="Contact uscat NO al modulului de detecție IZOLAT — fără 230 V pe această placă!")
-    _pw(s, j8["1"])
-    _gn(s, j8["3"])
-    # modul extern
-    s.rect(70, 958, 420, 74, col="#b3261e", sw=1.2, rx=5, dash="5 3")
-    s.text(80, 975, "EXTERN — modul detecție pânză pornită (230/400 V)", 9.5, col="#b3261e", weight="bold")
-    s.note(80, 991, ["A) releu de curent cu miez deschis, autoalimentat, ieșire",
-                     "    contact NO (ex. Senva C-2320 / CR Magnetics CR9321)",
-                     "B) releu 230 V AC certificat pe șină DIN, montat de",
-                     "    electrician în tabloul/cutia fierăstrăului (Finder 38.51)"], 8.6, "#5a1a16", 12)
+    # ---------------- Bloc 6b: RS485 spre display HMI ----------------
+    s.block(50, 805, 620, 250, "6b. RS485 → HMI")
+    s.text(468, 1030, "→ display HMI Waveshare 4,3\"", 8, col=BLOCK, style="italic")
+    s.text(468, 1042, "half-duplex 115200, JSON/linie", 8, col=BLOCK, style="italic")
+    u13 = s.ic(200, 850, 120, 150, "U13", "SP3485", [("l", 30, "1", "RO"), ("l", 60, "4", "DI"), ("l", 95, "2", "RE̅"),
+                                                     ("l", 120, "3", "DE"), ("r", 30, "6", "A"), ("r", 120, "7", "B"),
+                                                     ("t", 90, "8", "VCC"), ("b", 60, "5", "GND")], sub="3,3 V|SOIC-8", inner=True)
+    s.pwr(*u13["VCC"], "+3V3")
+    s.gnd(*u13["GND"])
+    s.label(u13["RO"][0], u13["RO"][1], "RS485_RX", "l")
+    s.label(u13["DI"][0], u13["DI"][1], "RS485_TX", "l")
+    s.wire(u13["RE̅"], (165, 945), (165, 970), u13["DE"])
+    s.dot(165, 970)
+    s.wire((165, 957), (150, 957))
+    s.dot(165, 957)
+    s.label(150, 957, "RS485_DE", "l")
+    r60 = s.two("R", 165, 1000, 90, "R60", "10k", side="l")
+    s.gnd(*r60[1])
+    yA, yB = u13["A"][1], u13["B"][1]
+    # bias + terminare + TVS
+    r61 = s.two("R", 380, 850, 90, "R61", "680", side="l")
+    s.pwr(380, 820, "+3V3")
+    r62 = s.two("R", 380, 1000, 90, "R62", "680", side="l")
+    s.gnd(*r62[1])
+    r63 = s.two("R", 420, 910, 90, "", "", side="n")
+    s.text(411, 906, "R63", 9, "end", weight="bold")
+    s.text(411, 918, "120 Ω", 8.5, "end")
+    jp = s.two("NO", 420, 955, 90, "", "", side="n", L=15)
+    s.text(411, 959, "JP1", 9, "end", weight="bold")
+    d60a = s.two("TVS", 450, 910, 90, "", "", side="n")
+    s.gnd(450, 940)
+    d60b = s.two("TVS", 450, 1000, 90, "", "", side="n")
+    s.gnd(450, 1030)
+    s.text(462, 1004, "D60 SM712", 9, weight="bold")
+    j13 = s.conn(600, 835, "J13", "bornă 5p 3,5", [("1", "+5V"), ("2", "GND"), ("3", "SH"), ("4", "A"), ("5", "B")], side="l", pitch=30, w=58)
+    s.wire(u13["A"], (500, yA), (500, j13["4"][1]), j13["4"])
+    s.wire(u13["B"], j13["5"])
+    for xx in (380, 420, 450):
+        s.dot(xx, yA)
+        s.dot(xx, yB)
+    f5 = s.two("PTC", 532, 850, 0, "", "", side="n")
+    s.text(532, 838, "F5 1,1 A", 8.5, "middle", weight="bold")
+    s.wire(f5[1], j13["1"])
+    s.wire(f5[0], (478, 850))
+    s.pwr(478, 850, "+5V")
+    s.wire(j13["2"], (560, 880))
+    s.gnd(560, 880)
+    s.wire(j13["3"], (545, 910))
+    s.gnd(545, 910)
 
     # ---------------- Bloc 7: ESP32-S3 DevKit ----------------
     s.block(678, 60, 410, 980, "7. ESP32-S3-DevKitC-1-N8R8", "zona A4–F5")
@@ -459,7 +496,9 @@ def sheet2():
                 s.line(xm - 4, yy - 4, xm + 4, yy + 4, col="#999", w=1.2)
                 s.line(xm - 4, yy + 4, xm + 4, yy - 4, col="#999", w=1.2)
     s.note(765, top + h + 0, ["Pinii marcați × (strapping, USB, PSRAM,",
-                              "consolă, LED onboard) NU se folosesc.",
+                              "consolă, LED onboard) NU se folosesc;",
+                              "Fără legătură cu fierăstrăul (accesoriu",
+                              "independent; pânza o comandă operatorul).",
                               "Devkit montat pe socluri 2×22 (2,54 mm)."], 9, BLOCK, 13)
 
     # ---------------- Bloc 8: alimentare devkit + encoder + indicatoare ----------------
