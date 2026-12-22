@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { evaluate, ExprError } from '../domain/expr';
 import { formatFraction, formatNumber, mmToIn } from '../domain/units';
 import { useFmt, useT } from '../i18n';
@@ -24,15 +24,31 @@ function initialText(mm: number | null | undefined, units: 'mm' | 'in', lang: st
   return formatNumber(mm, 2, lang);
 }
 
-export function NumPad({ open, title, initial, min, max, allowNegative, onSubmit, onClose, submitLabel }: NumPadProps) {
+export interface NumPadBodyProps {
+  initial?: number | null;
+  min?: number;
+  max?: number;
+  allowNegative?: boolean;
+  onSubmit: (mm: number) => void;
+  submitLabel?: string;
+  /** Inline (always on screen): big labelled GO row instead of the ✓ key; after GO the value
+   * stays visible and the next key press starts a new value (fast repeat in the workshop). */
+  inline?: boolean;
+  /** Disables the GO action (e.g. device busy / not homed). Keys keep working. */
+  submitDisabled?: boolean;
+  /** Controls placed left / right of the GO button in inline mode (e.g. Home / STOP). */
+  left?: ReactNode;
+  right?: ReactNode;
+  autoFocus?: boolean;
+}
+
+/** The keypad itself, usable inside the modal or directly on a screen. */
+export function NumPadBody({ initial, min, max, allowNegative, onSubmit, submitLabel, inline, submitDisabled, left, right, autoFocus }: NumPadBodyProps) {
   const t = useT();
   const f = useFmt();
   const units = useSettings((s) => s.units);
-  const [txt, setTxt] = useState('');
-  useEffect(() => {
-    if (open) setTxt(initialText(initial, units, f.lang));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  const [txt, setTxt] = useState(() => initialText(initial, units, f.lang));
+  const [fresh, setFresh] = useState(false);
 
   let value: number | null = null;
   let error = '';
@@ -47,13 +63,19 @@ export function NumPad({ open, title, initial, min, max, allowNegative, onSubmit
     }
   }
   const ok = value !== null && !error;
+  const canSubmit = ok && !submitDisabled;
   const submit = () => {
-    if (ok && value !== null) {
+    if (canSubmit && value !== null) {
       onSubmit(Math.round(value * 1000) / 1000);
-      onClose();
+      if (inline) setFresh(true);
     }
   };
-  const press = (k: string) => setTxt((s) => s + k);
+  // după MERGI, următoarea tastă începe o valoare nouă (nu se mai șterge manual)
+  const edit = (fn: (s: string) => string) => {
+    setTxt((s) => fn(fresh ? '' : s));
+    setFresh(false);
+  };
+  const press = (k: string) => edit((s) => s + k);
   const dec = f.lang === 'ro' ? ',' : '.';
   const keys: { k: string; label?: string; cls?: string; aria?: string }[] = [
     { k: '7' }, { k: '8' }, { k: '9' }, { k: '/', label: '÷', cls: 'op', aria: '÷' },
@@ -63,70 +85,108 @@ export function NumPad({ open, title, initial, min, max, allowNegative, onSubmit
     { k: '0' }, { k: '()', label: '( )', cls: 'op', aria: '( )' }, { k: '+', label: '+', cls: 'op', aria: '+' },
   ];
   return (
-    <Modal open={open} title={title} onClose={onClose}>
-      <div className="numpad">
-        <div className={`numpad-display ${error ? 'bad' : ok ? 'good' : ''}`}>
-          <input
-            aria-label={t('numpad.expression')}
-            className="numpad-input"
-            value={txt}
-            inputMode="none"
-            onChange={(e) => setTxt(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && submit()}
-            placeholder={units === 'in' ? '29 3/16' : '600-2*18'}
-            autoFocus
-          />
-          <div className="numpad-result" aria-live="polite">
-            {error ? (
-              <span className="err">{error}</span>
-            ) : value !== null ? (
-              <>
-                <b className="tnum">= {f.lenU(value, 2)}</b>
-                <span className="muted tnum">{units === 'in' ? `${formatNumber(value, 2, f.lang)} mm` : `${formatFraction(mmToIn(value), 32)}″`}</span>
-              </>
-            ) : (
-              <span className="muted">{t('numpad.help')}</span>
-            )}
-          </div>
-        </div>
-        <div className="numpad-keys">
-          {keys.map((k) => (
-            <button
-              key={k.k}
-              type="button"
-              className={`key ${k.cls ?? ''}`}
-              aria-label={k.aria ?? k.k}
-              onClick={() => {
-                if (k.k === '()') {
-                  const open = (txt.match(/\(/g) || []).length;
-                  const close = (txt.match(/\)/g) || []).length;
-                  press(open > close && /[0-9)]$/.test(txt) ? ')' : '(');
-                } else press(k.k);
-              }}
-            >
-              {k.label ?? k.k}
-            </button>
-          ))}
-          <button type="button" className="key fn" aria-label={t('numpad.clear')} onClick={() => setTxt('')}>
-            C
-          </button>
-          <button type="button" className="key fn" aria-label={t('numpad.backspace')} onClick={() => setTxt((s) => s.slice(0, -1))}>
-            <Icon name="backspace" />
-          </button>
-          {units === 'in' ? (
-            <button type="button" className="key fn" aria-label="inch" onClick={() => press('"')}>
-              ″
-            </button>
+    <div className={`numpad ${inline ? 'numpad-inline' : ''}`}>
+      <div className={`numpad-display ${error ? 'bad' : ok ? 'good' : ''} ${fresh ? 'fresh' : ''}`}>
+        <input
+          aria-label={t('numpad.expression')}
+          className="numpad-input"
+          value={txt}
+          inputMode="none"
+          onChange={(e) => {
+            setTxt(e.target.value);
+            setFresh(false);
+          }}
+          onKeyDown={(e) => e.key === 'Enter' && submit()}
+          placeholder={units === 'in' ? '29 3/16' : '600-2*18'}
+          autoFocus={autoFocus}
+        />
+        <div className="numpad-result" aria-live="polite">
+          {error ? (
+            <span className="err">{error}</span>
+          ) : value !== null ? (
+            <>
+              <b className="tnum">= {f.lenU(value, 2)}</b>
+              <span className="muted tnum">{units === 'in' ? `${formatNumber(value, 2, f.lang)} mm` : `${formatFraction(mmToIn(value), 32)}″`}</span>
+            </>
           ) : (
-            <button type="button" className="key fn" aria-label={t('numpad.half')} onClick={() => press('/2')}>
-              ½
-            </button>
+            <span className="muted">{t('numpad.help')}</span>
           )}
-          <button type="button" className="key ok" aria-label={submitLabel ?? t('common.ok')} disabled={!ok} onClick={submit}>
-            <Icon name="check" size={28} />
-          </button>
         </div>
       </div>
+      <div className="numpad-keys">
+        {keys.map((k) => (
+          <button
+            key={k.k}
+            type="button"
+            className={`key ${k.cls ?? ''}`}
+            aria-label={k.aria ?? k.k}
+            onClick={() => {
+              if (k.k === '()') {
+                const base = fresh ? '' : txt;
+                const open = (base.match(/\(/g) || []).length;
+                const close = (base.match(/\)/g) || []).length;
+                press(open > close && /[0-9)]$/.test(base) ? ')' : '(');
+              } else press(k.k);
+            }}
+          >
+            {k.label ?? k.k}
+          </button>
+        ))}
+        <button type="button" className="key fn" aria-label={t('numpad.clear')} onClick={() => edit(() => '')}>
+          C
+        </button>
+        <button type="button" className={`key fn ${inline ? 'span2' : ''}`} aria-label={t('numpad.backspace')} onClick={() => edit((s) => s.slice(0, -1))}>
+          <Icon name="backspace" />
+        </button>
+        {units === 'in' ? (
+          <button type="button" className="key fn" aria-label="inch" onClick={() => press('"')}>
+            ″
+          </button>
+        ) : (
+          <button type="button" className="key fn" aria-label={t('numpad.half')} onClick={() => press('/2')}>
+            ½
+          </button>
+        )}
+        {!inline && (
+          <button type="button" className="key ok" aria-label={submitLabel ?? t('common.ok')} disabled={!canSubmit} onClick={submit}>
+            <Icon name="check" size={28} />
+          </button>
+        )}
+      </div>
+      {inline && (
+        <div className="numpad-actions">
+          {left}
+          <button type="button" className="btn btn-primary btn-xl numpad-go" disabled={!canSubmit} onClick={submit} aria-label={submitLabel ?? t('common.ok')}>
+            <span className="go-lbl">
+              <Icon name="target" size={24} />
+              {submitLabel ?? t('common.ok')}
+            </span>
+            {ok && value !== null && <small className="tnum">{f.len(value, 2)} {f.unit}</small>}
+          </button>
+          {right}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function NumPad({ open, title, initial, min, max, allowNegative, onSubmit, onClose, submitLabel }: NumPadProps) {
+  return (
+    <Modal open={open} title={title} onClose={onClose}>
+      {open && (
+        <NumPadBody
+          initial={initial}
+          min={min}
+          max={max}
+          allowNegative={allowNegative}
+          submitLabel={submitLabel}
+          autoFocus
+          onSubmit={(v) => {
+            onSubmit(v);
+            onClose();
+          }}
+        />
+      )}
     </Modal>
   );
 }

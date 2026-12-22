@@ -59,9 +59,6 @@ for (const vp of VIEWPORTS) {
     await expect(page.getByText('Piesa 1/6')).toBeVisible();
     await shot(page, vp.name, '06-execute-ready');
     await page.getByRole('button', { name: 'MUTĂ' }).click();
-    await expect(page.getByText('Apăsați CONFIRM pe dispozitiv')).toBeVisible();
-    await shot(page, vp.name, '07-execute-confirm');
-    await page.getByRole('button', { name: 'Confirmă din aplicație' }).click();
     await expect(page.getByText('Poziționat — puteți tăia')).toBeVisible({ timeout: 15_000 });
     await page.getByRole('button', { name: 'Tăiat' }).click();
     await shot(page, vp.name, '08-execute-arrived');

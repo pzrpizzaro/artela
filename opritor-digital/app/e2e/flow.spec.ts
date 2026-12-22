@@ -11,7 +11,7 @@ async function addPart(page: Page, name: string, expr: string, qty: number) {
   await expect(page.getByRole('button', { name: `Editează ${name}` }).first()).toBeVisible();
 }
 
-test('create project, add parts, connect demo device, home and execute cuts with confirm', async ({ page }) => {
+test('create project, add parts, connect demo device, home and execute cuts without confirmation', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/?demo#/projects');
@@ -44,12 +44,8 @@ test('create project, add parts, connect demo device, home and execute cuts with
   // long to short: Lateral 720 first
   await expect(page.getByTestId('target')).toContainText('720');
 
-  // move -> requires confirmation; confirm with the (simulated) physical button
+  // MUTĂ pornește imediat (fără confirmare, implicit)
   await page.getByRole('button', { name: 'MUTĂ' }).click();
-  await expect(page.getByText('Apăsați CONFIRM pe dispozitiv')).toBeVisible();
-  await page.getByRole('link', { name: 'Dispozitiv' }).click();
-  await page.getByRole('button', { name: 'Buton CONFIRM simulat' }).click();
-  await page.getByRole('link', { name: 'Debitare' }).click();
   await expect(page.getByText('Poziționat — puteți tăia')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('live-pos')).toHaveText('720');
   await page.getByRole('button', { name: 'Tăiat' }).click();
@@ -59,8 +55,6 @@ test('create project, add parts, connect demo device, home and execute cuts with
   await expect(page.getByTestId('target')).toContainText('564');
   await expect(page.getByTestId('live-pos')).toHaveText('720');
   await page.getByRole('button', { name: 'MUTĂ' }).click();
-  await expect(page.getByText('Apăsați CONFIRM pe dispozitiv')).toBeVisible();
-  await page.getByRole('button', { name: 'Confirmă din aplicație' }).click();
   await expect(page.getByText('Poziționat — puteți tăia')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByTestId('live-pos')).toHaveText('564');
   await page.getByRole('button', { name: 'Tăiat' }).click();
@@ -73,7 +67,28 @@ test('create project, add parts, connect demo device, home and execute cuts with
 test('refuses to move before homing and shows the error', async ({ page }) => {
   await page.goto('/?demo#/manual');
   await expect(page.getByText('Opritorul trebuie referențiat înainte de prima mișcare.')).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole('button', { name: 'Mergi la cotă', exact: true })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'MERGI', exact: true })).toBeDisabled();
+});
+
+test('manual: keypad is on screen, GO moves straight away, next key starts a new value', async ({ page }) => {
+  await page.goto('/?demo#/device');
+  await expect(page.locator('.state-chip')).toHaveClass(/st-needsHoming/, { timeout: 10_000 });
+  await page.getByRole('button', { name: 'Referențiere', exact: true }).first().click();
+  await expect(page.locator('.state-chip')).toHaveText('Pregătit', { timeout: 20_000 });
+  await page.getByRole('link', { name: 'Manual' }).click();
+  const pad = page.locator('.numpad-keys');
+  const key = (k: string) => pad.getByRole('button', { name: k, exact: true }).click();
+  for (const k of ['7', '4', '2']) await key(k);
+  await pad.getByRole('button', { name: 'virgulă zecimală' }).click();
+  await key('5');
+  await page.getByRole('button', { name: 'MERGI', exact: true }).click();
+  await expect(page.getByTestId('manual-pos')).toHaveText(/^742,5 ?mm/, { timeout: 15_000 });
+  await expect(page.locator('.confirm-box')).toHaveCount(0);
+  // următoarea tastă începe o cotă nouă, fără ștergere
+  for (const k of ['3', '0', '0']) await key(k);
+  await expect(page.getByLabel('Expresie lungime')).toHaveValue('300');
+  await page.getByRole('button', { name: 'MERGI', exact: true }).click();
+  await expect(page.getByTestId('manual-pos')).toHaveText(/^300 ?mm/, { timeout: 15_000 });
 });
 
 test('english toggle switches the UI language', async ({ page }) => {

@@ -30,7 +30,7 @@ const home = () => {
 
 beforeEach(() => {
   // legacy 0..2000 geometry for the bulk of the tests; defaults are tested separately
-  sim = new DeviceSimulator({ startReal: 100, sensorError: 0.4, scaleError: 0.002, cfg: { homeOffset: 0, minPos: 0, maxPos: 2000, approachDir: 1 } });
+  sim = new DeviceSimulator({ startReal: 100, sensorError: 0.4, scaleError: 0.002, cfg: { homeOffset: 0, minPos: 0, maxPos: 2000, approachDir: 1, requireConfirm: true } });
   out = [];
   sim.onMessage((m) => out.push(m));
   sim.tick(400);

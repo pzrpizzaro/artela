@@ -6,12 +6,12 @@ import { useSettings } from './settings';
 import { resetDb } from './db';
 import { manualSim } from '../test/manualSim';
 
-async function setup(opts = {}) {
+async function setup(opts: Record<string, unknown> = {}) {
   await resetDb();
   await useData.getState().load();
   await useSettings.getState().load();
   useExec.getState().reset();
-  const ms = manualSim(opts);
+  const ms = manualSim({ ...opts, cfg: { requireConfirm: true, ...((opts.cfg as object) ?? {}) } });
   ms.sim.tick(10);
   client.connect(ms.transport);
   await new Promise((r) => setTimeout(r, 5));

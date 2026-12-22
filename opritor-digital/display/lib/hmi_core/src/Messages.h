@@ -31,7 +31,7 @@ struct Status {
 struct DevConfig {
   double minPos = 130, maxPos = 2130;
   double maxSpeed = 250, homingSpeed = 40;
-  bool requireConfirm = true;
+  bool requireConfirm = false;
   std::string units = "mm";
   std::string installSide = "left";
 };

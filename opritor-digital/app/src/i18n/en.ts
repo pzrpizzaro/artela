@@ -259,6 +259,9 @@ export const en: Record<Key, string> = {
   'manual.homed': 'Homed',
   'manual.notHomed': 'Not homed',
   'manual.goto': 'Go to position',
+  'manual.go': 'GO',
+  'manual.homeShort': 'Home',
+  'manual.homeFirst': 'Home the stop first, then type the position and press GO.',
   'manual.jog': 'Manual jog',
   'manual.step': 'Step',
   'manual.jogMinus': 'Jog −{s} mm',
@@ -380,7 +383,7 @@ export const en: Record<Key, string> = {
   'cfg.encoderMmPerCount': 'mm / encoder count',
   'cfg.maxFollowingError': 'Max following error',
   'cfg.requireConfirm': 'Require physical CONFIRM before moving',
-  'cfg.requireConfirmHint': 'Recommended. Motion starts only after the CONFIRM button.',
+  'cfg.requireConfirmHint': 'Off by default for fast work. When on, motion starts only after the CONFIRM button.',
   'cfg.units': 'Device display units',
 
   'lic.title': 'Pro license',

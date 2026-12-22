@@ -3787,3 +3787,121 @@ body {
   margin-top: 2px;
   color: var(--info);
 }
+
+/* ---------- Manual: tastatură direct pe ecran ---------- */
+.numpad-inline {
+  margin-top: 14px;
+  gap: 10px;
+}
+.numpad-inline .numpad-display {
+  padding: 8px 14px;
+}
+.numpad-inline .numpad-input {
+  font-size: clamp(30px, 7vw, 40px);
+}
+/* după MERGI, valoarea rămâne afișată estompat: următoarea tastă începe o valoare nouă */
+.numpad-display.fresh .numpad-input {
+  color: var(--text2);
+}
+.numpad-inline .key {
+  min-height: clamp(54px, 7.5vh, 68px);
+  font-size: clamp(22px, 5.5vw, 28px);
+}
+.key.span2 {
+  grid-column: span 2;
+}
+.numpad-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 10px;
+}
+.numpad-actions > .btn,
+.numpad-actions > .stop-btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 76px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  font-size: clamp(14px, 3.9vw, 18px);
+}
+.numpad-actions > .numpad-go {
+  font-size: clamp(22px, 6vw, 28px);
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
+}
+.numpad-go .go-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.numpad-go small {
+  font-size: clamp(14px, 3.8vw, 17px);
+  font-weight: 750;
+  white-space: nowrap;
+}
+.manual-hint {
+  margin: 8px 2px 0;
+}
+.manual .manual-readout .live-val {
+  font-size: clamp(48px, 7vw, 110px);
+}
+@media (max-width: 560px) {
+  .manual .manual-readout .live-val {
+    font-size: 46px;
+  }
+  .manual .manual-readout .readout-meta {
+    margin-top: 2px;
+  }
+  .numpad-inline {
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .numpad-inline .numpad-input {
+    font-size: 30px;
+  }
+  .numpad-inline .numpad-result {
+    font-size: 16px;
+    min-height: 22px;
+  }
+  .numpad-inline .numpad-keys {
+    gap: 6px;
+  }
+  .numpad-inline .key {
+    min-height: 52px;
+  }
+  .numpad-actions {
+    gap: 8px;
+  }
+}
+/* tabletă/laptop pe orizontală: tastatura și rândul MERGI încap fără derulare */
+@media (min-width: 561px) and (max-height: 940px) {
+  .manual .manual-readout .live-val {
+    font-size: clamp(48px, 9vh, 84px);
+  }
+  .numpad-inline {
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .numpad-inline .numpad-display {
+    padding: 6px 14px;
+  }
+  .numpad-inline .numpad-input {
+    font-size: 32px;
+  }
+  .numpad-inline .numpad-result {
+    min-height: 22px;
+    font-size: 16px;
+  }
+  .numpad-inline .numpad-keys {
+    gap: 6px;
+  }
+  .numpad-inline .key {
+    min-height: clamp(44px, 6.2vh, 60px);
+  }
+  .numpad-actions > .btn,
+  .numpad-actions > .stop-btn {
+    min-height: 68px;
+  }
+}

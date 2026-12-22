@@ -60,7 +60,7 @@ export const DEFAULT_CONFIG: DeviceConfig = {
   useEncoder: false,
   encoderMmPerCount: 0.001953125,
   maxFollowingError: 0.3,
-  requireConfirm: true,
+  requireConfirm: false,
   units: 'mm',
   installSide: 'left',
   staSsid: '',

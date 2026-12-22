@@ -241,6 +241,7 @@ const SCENARIOS: Record<string, () => Line[]> = {
   'requireConfirm: confirm command, physical button, stop cancels, disconnect cancels': () => [
     hello(),
     ...homed(),
+    c('setConfig', { cfg: { requireConfirm: true } }),
     c('confirm'),
     c('move', { pos: 700 }),
     adv(300),

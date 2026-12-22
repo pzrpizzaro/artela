@@ -35,7 +35,7 @@ TEST_CASE("config: valorile implicite din PROTOCOL.md") {
   CHECK(c.useEncoder == false);
   CHECK(c.encoderMmPerCount == doctest::Approx(0.001953125));
   CHECK(c.maxFollowingError == doctest::Approx(0.3));
-  CHECK(c.requireConfirm == true);
+  CHECK(c.requireConfirm == false);
   CHECK(c.units == "mm");
   CHECK(c.installSide == "left");
 }

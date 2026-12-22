@@ -3,7 +3,7 @@ import { useFmt, useT } from '../i18n';
 import { client, useDevice } from '../store/device';
 import { useSettings } from '../store/settings';
 import { Btn, Card, Segmented } from '../ui/kit';
-import { NumPad } from '../ui/NumPad';
+import { NumPadBody } from '../ui/NumPad';
 import { Icon } from '../ui/Icon';
 import { DeviceBanner, SoftEstopButton, StopButton } from '../ui/deviceUi';
 import { DEFAULT_CONFIG } from '../device/protocol';
@@ -22,7 +22,6 @@ export function ManualScreen() {
   const speedPct = useSettings((s) => s.speedPct);
   const setS = useSettings((s) => s.set);
   const [step, setStep] = useState<(typeof STEPS)[number]>('10');
-  const [padOpen, setPadOpen] = useState(false);
   const [lastTarget, setLastTarget] = useState<number | null>(null);
   const [editFav, setEditFav] = useState(false);
   const jogging = useRef<0 | 1 | -1>(0);
@@ -102,29 +101,26 @@ export function ManualScreen() {
               </div>
             </div>
           )}
-          <div className="manual-actions">
-            <Btn kind="primary" size="xl" icon="keypad" className="manual-goto" disabled={!connected || !homed || !idle} onClick={() => setPadOpen(true)}>
-              {t('manual.goto')}
-            </Btn>
-            <Btn size="xl" icon="home" disabled={!connected || !idle} onClick={() => cmd({ t: 'home' })} label={t('common.home')}>
-              {t('common.home')}
-            </Btn>
-            <StopButton big />
-          </div>
+          <NumPadBody
+            inline
+            initial={lastTarget}
+            min={cfg?.minPos ?? DEFAULT_CONFIG.minPos}
+            max={cfg?.maxPos ?? DEFAULT_CONFIG.maxPos}
+            submitLabel={t('manual.go')}
+            submitDisabled={!connected || !homed || !idle}
+            onSubmit={(v) => void goTo(v)}
+            left={
+              <Btn size="xl" icon="home" disabled={!connected || !idle} onClick={() => cmd({ t: 'home' })} label={t('common.home')}>
+                {t('manual.homeShort')}
+              </Btn>
+            }
+            right={<StopButton big />}
+          />
+          {connected && !homed && <p className="muted small manual-hint">{t('manual.homeFirst')}</p>}
           <div className="estop-row">
             <SoftEstopButton />
             <span className="muted small">{t('estop.hint')}</span>
           </div>
-          <NumPad
-            open={padOpen}
-            title={t('manual.goto')}
-            initial={lastTarget}
-            min={cfg?.minPos ?? DEFAULT_CONFIG.minPos}
-            max={cfg?.maxPos ?? DEFAULT_CONFIG.maxPos}
-            onClose={() => setPadOpen(false)}
-            onSubmit={(v) => void goTo(v)}
-            submitLabel={t('manual.goto')}
-          />
         </Card>
 
         <Card title={t('manual.jog')} className="manual-jog">

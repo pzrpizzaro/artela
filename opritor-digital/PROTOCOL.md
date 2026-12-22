@@ -147,7 +147,7 @@ Valori implicite (hardware rev. A) și domenii; valorile în afara domeniului su
 | `useEncoder` | false | Pro |
 | `encoderMmPerCount` | 0,001953125 (AS5311) | ±(1e‑5..1); negativ = sens inversat. **AS5311 (pol 2 mm): 0,001953125**; riglă DRO 5 µm: 0,005 |
 | `maxFollowingError` | 0,3 | 0,01..50 mm |
-| `requireConfirm` | true | mișcarea (`move`) pornește doar după CONFIRM fizic sau `confirm` |
+| `requireConfirm` | false | mișcarea (`move`) pornește doar după CONFIRM fizic sau `confirm` |
 | `units` | "mm" | "mm" \| "in" (altceva => `BAD_REQUEST`) |
 | `installSide` | "left" | v1.1: "left" \| "right" (altceva => `BAD_REQUEST`) — opritorul montat la stânga/dreapta pânzei. **Șir opac pentru placă** (memorat în NVS, folosit doar la desen/afișare în aplicație și pe afișaj): montajul stânga/dreapta **nu schimbă mișcarea**. |
 | `staSsid` | "" | rețea Wi-Fi atelier (max. 32), gol = doar AP |
@@ -225,7 +225,7 @@ Reguli `setConfig`:
 9. După reconectare sau repornire nu se reia NICIO mișcare automat; deconectarea clientului care a cerut-o anulează
    mișcarea în așteptare.
 10. Opritorul **nu** comandă și **nu** monitorizează fierăstrăul (fără interlock): operatorul pornește pânza manual
-    doar cu opritorul oprit; mișcarea cere CONFIRM (`requireConfirm`) și E-STOP-ul fizic rămâne la îndemână.
+    doar cu opritorul oprit; E-STOP-ul fizic rămâne la îndemână (CONFIRM fizic opțional, `requireConfirm`).
 11. Jurnal de siguranță persistent (E-STOP, defecte, limite, resetări, configurări, OTA, motivul repornirilor):
     `getLog`.
 

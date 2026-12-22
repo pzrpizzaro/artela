@@ -127,21 +127,18 @@ for (const vp of VIEWPORTS) {
       await expect(page.getByTestId('target')).toBeVisible();
       await check('execute-ready');
       await page.getByRole('button', { name: lang === 'ro' ? /^MUTĂ/ : /^MOVE/ }).click();
-      await expect(page.locator('.confirm-box')).toBeVisible();
-      await check('execute-confirm');
-      await page.locator('.exec-actions .btn-warn').click();
       await expect(page.locator('.arrived-box')).toBeVisible({ timeout: 15_000 });
       await check('execute-arrived');
 
       await page.goto('/?demo#/manual');
       await expect(page.getByTestId('manual-pos')).toBeVisible();
       await check('manual');
-      // starea „Apăsați CONFIRM” pe ecranul Manual (mutare spre o cotă favorită)
-      await page.locator('.fav-btn').nth(1).click();
-      await expect(page.locator('.confirm-box')).toBeVisible();
-      await check('manual-confirm');
-      await page.locator('.confirm-box .btn').last().click();
-      await expect(page.locator('.confirm-box')).toHaveCount(0, { timeout: 5000 });
+      // tastatura de pe ecran: o cotă tastată, înainte și după MERGI
+      for (const k of ['4', '5', '0']) await page.locator('.numpad-keys').getByRole('button', { name: k, exact: true }).click();
+      await check('manual-typed');
+      await page.locator('.numpad-go').click();
+      await expect(page.getByTestId('manual-pos')).toContainText('450', { timeout: 15_000 });
+      await check('manual-arrived');
       await page.getByRole('button', { name: L('Editează', 'Edit'), exact: true }).click();
       await check('manual-edit-favourites');
 

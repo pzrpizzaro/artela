@@ -257,6 +257,9 @@ export const ro = {
   'manual.homed': 'Referențiat',
   'manual.notHomed': 'Nereferențiat',
   'manual.goto': 'Mergi la cotă',
+  'manual.go': 'MERGI',
+  'manual.homeShort': 'Referință',
+  'manual.homeFirst': 'Faceți întâi referențierea, apoi introduceți cota și apăsați MERGI.',
   'manual.jog': 'Deplasare manuală',
   'manual.step': 'Pas',
   'manual.jogMinus': 'Jog −{s} mm',
@@ -378,7 +381,7 @@ export const ro = {
   'cfg.encoderMmPerCount': 'mm / impuls encoder',
   'cfg.maxFollowingError': 'Abatere maximă',
   'cfg.requireConfirm': 'Cere CONFIRM fizic înainte de mișcare',
-  'cfg.requireConfirmHint': 'Recomandat. Mișcarea pornește doar după butonul CONFIRM.',
+  'cfg.requireConfirmHint': 'Implicit oprit, pentru lucru rapid. Pornit: mișcarea pornește doar după butonul CONFIRM.',
   'cfg.units': 'Unități afișaj dispozitiv',
 
   'lic.title': 'Licență Pro',
