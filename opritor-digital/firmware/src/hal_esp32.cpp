@@ -262,6 +262,11 @@ void StatusLed::show() {
 // ======================================================================= Buzzer
 
 void Buzzer::begin() {
+  if (pins::BUZZER_ACTIVE_TYPE) {
+    pinMode(pins::BUZZER, OUTPUT);
+    digitalWrite(pins::BUZZER, LOW);
+    return;
+  }
   ledcAttach(pins::BUZZER, pins::BUZZER_FREQ, 8);
   ledcWrite(pins::BUZZER, 0);
 }
@@ -280,11 +285,13 @@ void Buzzer::loop() {
   const uint32_t now = ::millis();
   if (static_cast<int32_t>(now - nextMs_) < 0) return;
   if (on_) {
-    ledcWrite(pins::BUZZER, 0);
+    if (pins::BUZZER_ACTIVE_TYPE) digitalWrite(pins::BUZZER, LOW);
+    else ledcWrite(pins::BUZZER, 0);
     on_ = false;
     nextMs_ = now + offMs_;
   } else if (left_ > 0) {
-    ledcWriteTone(pins::BUZZER, freq_);  // 50% factor de umplere
+    if (pins::BUZZER_ACTIVE_TYPE) digitalWrite(pins::BUZZER, HIGH);  // buzzer activ: ton fix
+    else ledcWriteTone(pins::BUZZER, freq_);  // 50% factor de umplere
     on_ = true;
     --left_;
     nextMs_ = now + onMs_;

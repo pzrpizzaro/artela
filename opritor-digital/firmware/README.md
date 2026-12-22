@@ -184,3 +184,22 @@ Buzzer: 1 bip = sosit, 2 = referențiat, 3 lungi = E-STOP, 4 lungi = defect.
 - Homing eșuat → `fault` cu mesaj în `status.msg` și în jurnalul de siguranță; verificați senzorul
   (LOW = activ) și `homingDir`.
 - `fault` imediat la pornire: limita NC e deschisă (fir rupt) sau DIAG activ.
+
+## Varianta hardware DIY (din module)
+
+Dacă ai construit cutia de comandă din module, după `hardware/CABLARE-MODULE.md`,
+compilează și încarcă **varianta DIY**:
+
+```
+pio run -e esp32-s3-diy -t upload
+pio run -e esp32-s3-diy -t uploadfs
+```
+
+Diferențe față de varianta cu PCB (`esp32-s3-devkitc-1`):
+
+- **EN driver activ LOW.** GPIO6 e legat direct la EN-ul TMC2209, cu pull-up de 10 kΩ, deci driverul e oprit la pornire.
+  Dacă încarci varianta greșită, driverul va fi pornit exact când firmware-ul vrea să-l oprească.
+- **Buzzer activ de 5 V** (prin modul D4184): un singur ton, fără melodii.
+- **Tensiunea VIN se măsoară după releul K1.** Cu E-STOP apăsat e normal să citească aproximativ 0 V, deci firmware-ul nu semnalează subtensiune.
+  Dacă VM rămâne prezent cu E-STOP apăsat mai mult de 2 s, în jurnal apare un avertisment: contactul releului K1 poate fi sudat. Verifică releul.
+- În informațiile dispozitivului, versiunea hardware apare cu sufixul `-DIY`.

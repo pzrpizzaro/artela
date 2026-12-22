@@ -192,7 +192,7 @@ class DeviceServices : public IDeviceServices {
   }
   std::string chipId() const override { return gChipId; }
   std::string fwVersion() const override { return FW_VERSION; }
-  std::string hwVersion() const override { return HW_VERSION; }
+  std::string hwVersion() const override { return pins::HW_DIY ? std::string(HW_VERSION) + "-DIY" : std::string(HW_VERSION); }
   bool isPro() const override { return pro_; }
   bool activateLicense(const std::string& key) override {
     if (!gLicense.verify(gChipId, key)) return false;
@@ -343,7 +343,22 @@ void motionTask(void*) {
     // tensiune de alimentare 24 V
     const float vin = gHal.vinVolts();
     const uint32_t now = millis();
-    if (vin > 5.0f && vin < pins::VIN_FAULT_V) {
+    static uint32_t vinWeldSince = 0;
+    static bool vinWeldReported = false;
+    const bool inEstop = gCtl.state() == State::EStop;
+    if (pins::VIN_AFTER_ESTOP && inEstop) {
+      // DIY: VIN_SENSE masoara VM dupa contactul K1. Cu E-STOP apasat trebuie sa fie ~0 V;
+      // tensiune prezenta > 2 s => contact K1 posibil sudat => avertizare in jurnal (verificare releu).
+      if (vin > 12.0f) {
+        if (vinWeldSince == 0) vinWeldSince = now ? now : 1;
+        else if (now - vinWeldSince > 2000 && !vinWeldReported) {
+          vinWeldReported = true;
+          gListener.onLog(LogLevel::Error, "K1 E-STOP: VM prezent cu E-STOP apasat (contact sudat?) - verificati releul");
+        }
+      } else {
+        vinWeldSince = 0;
+      }
+    } else if (vin > 5.0f && vin < pins::VIN_FAULT_V) {
       gCtl.externalFault("subtensiune alimentare 24 V");
     } else if (vin > 5.0f && vin < pins::VIN_WARN_V && now - lastVinWarn > 30000) {
       lastVinWarn = now;

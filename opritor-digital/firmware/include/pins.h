@@ -52,7 +52,20 @@ constexpr bool LIMIT_ACTIVE_HIGH = true;
 constexpr bool ESTOP_ACTIVE_HIGH = true;
 constexpr bool CONFIRM_ACTIVE_HIGH = false;
 constexpr bool DIAG_ACTIVE_HIGH = true;
+// Varianta hardware: PCB (implicit) sau DIY din module (env esp32-s3-diy => -DHW_VARIANT_DIY).
+// DIY (hardware/CABLARE-MODULE.md): EN direct la TMC2209 => activ LOW (pull-up 10k => oprit la boot);
+// E-STOP taie doar VM; VIN_SENSE masoara VM dupa K1; buzzer ACTIV 5 V prin modul D4184.
+#ifdef HW_VARIANT_DIY
+constexpr bool HW_DIY = true;
+constexpr bool EN_ACTIVE_HIGH = false;
+constexpr bool BUZZER_ACTIVE_TYPE = true;   // buzzer activ: HIGH = suna, un singur ton
+constexpr bool VIN_AFTER_ESTOP = true;      // VIN_SENSE ~0 V cand E-STOP e apasat
+#else
+constexpr bool HW_DIY = false;
 constexpr bool EN_ACTIVE_HIGH = true;
+constexpr bool BUZZER_ACTIVE_TYPE = false;  // buzzer pasiv, LEDC
+constexpr bool VIN_AFTER_ESTOP = false;     // VIN_SENSE pe +24V_P, inainte de K1
+#endif
 
 // --- parametri hardware ---
 constexpr float TMC_RSENSE = 0.11f;
