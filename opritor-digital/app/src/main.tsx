@@ -13,7 +13,8 @@ async function boot() {
   const s = useSettings.getState();
   const servedFromDevice = typeof location !== 'undefined' && /^https?:$/.test(location.protocol) && !['localhost', '127.0.0.1', ''].includes(location.hostname);
   const params = new URLSearchParams(location.search);
-  if (params.has('demo')) s.set({ connMode: 'demo' });
+  // VITE_DEMO_ONLY=1: build pentru prezentare online (fără placă) — pornește mereu în mod demo
+  if (params.has('demo') || import.meta.env.VITE_DEMO_ONLY === '1') s.set({ connMode: 'demo' });
   else if (firstRun && servedFromDevice) s.set({ connMode: 'device', host: defaultHost() });
   const st = useSettings.getState();
   if (st.connMode === 'demo') useDevice.getState().connectDemo();
